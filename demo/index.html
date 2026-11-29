@@ -386,8 +386,8 @@ function letterNumbers(k,from){const o=OFF[k],x=D.x||{},L=[];if((from==='debt'||
  if(['county','city','school'].includes(o[3]))L.push(['My share of property tax (inside rent or escrow)','[?] unknown; I am asking you for it','?']);
  L.push(['The budget line my dollars fund','[?] to be pulled from your official adopted budget','?']);return L}
 function letter(k,from){const o=OFF[k],L=letterNumbers(k,from),name=o[2].startsWith('[?]')?(o[0]+', '+o[1]):o[2];
- const body=`Dear ${name},\n\nI live in ${o[1]} and I am tracking every tax dollar I pay, using real records.\n\n`+L.map(r=>`- ${r[0]}: ${r[1]} [${r[2]}]`).join('\n')+
- `\n\nMy ask: create a national team, or join a state team, that works openly with citizen taxpayers toward taxpayer supremacy and 100% taxpayer telemetry, so every tax dollar can be traced from my wallet to the result. Start by sharing your budget data openly and replying through the CE1 to CE5 dashboard.\n\n[Your own sentence or two]\n\nSincerely,\n[Your name or call sign]`;
+ const body=`Dear ${name},\n\nI live in ${o[1]} and I am tracking every tax dollar I pay, using real records.\n\nMy ask: create a national team, or join a state team, that works openly with citizen taxpayers toward taxpayer supremacy and 100% taxpayer telemetry, so every tax dollar can be traced from my wallet to the result. Start by sharing your budget data openly and replying through the CE1 to CE5 dashboard.\n\nHere are my numbers:\n\n`+L.map(r=>`- ${r[0]}: ${r[1]} [${r[2]}]`).join('\n')+
+ `\n\n[Your own sentence or two]\n\nSincerely,\n[Your name or call sign]`;
  const el=document.getElementById('p-letter');
  el.innerHTML=`<div class="w48"><h2>Write a letter: ${esc2(o[0])}, ${esc2(o[1])}</h2>
  <p class="note">Built from the tab you came from (${esc2(from)}). Every number carries its label. Nothing is sent by this page: you review, sign and send it yourself, then log it in Letters (CE4).</p>
