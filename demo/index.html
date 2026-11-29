@@ -50,7 +50,7 @@ community:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',politics:'<pa
 const C={blue:['--blue','--blueT','--blueD'],orange:['--orange','--orangeT','--orangeD'],mag:['--mag','--magT','--magD'],gray:['--gray','--grayT','--grayD']};
 const teamTabs=D.teams.map((t,i)=>['team'+i,t.name]).concat([['invite','Invite a member'],['agree','Member agreement']]);
 const SECTIONS=[
- {id:'week',name:'My week',c:'blue',tabs:[['onboard','Onboarding'],['open','Taxes + budget'],['glance','At a glance'],['event','Life event'],['where','Where it went'],['budget','Budget'],['cash','Cash'],['checks','Checks'],['ledger','Bank ledger'],['missed','Missed receipts'],['share',"What you'll share"],['teamrep','Team Report'],['pjson','Packet file (JSON)'],['jsonrep','All JSON report']]},
+ {id:'week',name:'My week',c:'blue',tabs:[['new',"What's new"],['onboard','Onboarding'],['open','Taxes + budget'],['glance','At a glance'],['event','Life event'],['where','Where it went'],['budget','Budget'],['cash','Cash'],['checks','Checks'],['ledger','Bank ledger'],['missed','Missed receipts'],['share',"What you'll share"],['teamrep','Team Report'],['pjson','Packet file (JSON)'],['jsonrep','All JSON report']]},
  {id:'tax',name:'Taxes',c:'blue',tabs:[['nowagcl','Now vs AGCL'],['paycheck','Paycheck'],['builtin','Built-in tax'],['coffee','Coffee at home'],['ssprop','Social Security'],['paid','Taxes paid'],['disc','Discovery'],['maps','Maps'],['levels','Levels'],['per100','Per-100'],['spower','Spending power'],['debt','National debt']]},
  {id:'teams',name:'Teams',c:'orange',tabs:teamTabs},
  {id:'community',name:'Community',c:'orange',tabs:[['groups','Groups and Pages'],['joined','New members'],['events','Events'],['shep','Shepherding']]},
@@ -387,7 +387,7 @@ function letterNumbers(k,from){const o=OFF[k],x=D.x||{},L=[];if((from==='debt'||
  L.push(['The budget line my dollars fund','[?] to be pulled from your official adopted budget','?']);return L}
 function letter(k,from){const o=OFF[k],L=letterNumbers(k,from),name=o[2].startsWith('[?]')?(o[0]+', '+o[1]):o[2];
  const body=`Dear ${name},\n\nI live in ${o[1]} and I am tracking every tax dollar I pay, using real records.\n\n`+L.map(r=>`- ${r[0]}: ${r[1]} [${r[2]}]`).join('\n')+
- `\n\nMy ask: please work with us on the CE1 to CE5 dashboard. Share your budget data openly, reply through the dashboard, and help trace tax dollars from my wallet to the result.\n\n[Your own sentence or two]\n\nSincerely,\n[Your name or call sign]`;
+ `\n\nMy ask: create a national team, or join a state team, that works openly with citizen taxpayers toward taxpayer supremacy and 100% taxpayer telemetry, so every tax dollar can be traced from my wallet to the result. Start by sharing your budget data openly and replying through the CE1 to CE5 dashboard.\n\n[Your own sentence or two]\n\nSincerely,\n[Your name or call sign]`;
  const el=document.getElementById('p-letter');
  el.innerHTML=`<div class="w48"><h2>Write a letter: ${esc2(o[0])}, ${esc2(o[1])}</h2>
  <p class="note">Built from the tab you came from (${esc2(from)}). Every number carries its label. Nothing is sent by this page: you review, sign and send it yourself, then log it in Letters (CE4).</p>
@@ -584,4 +584,23 @@ function linkify(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TE
 let busy=false;const run=()=>{if(busy)return;busy=true;try{linkify(document.body)}finally{busy=false}};
 run();new MutationObserver(()=>{if(!busy)setTimeout(run,0)}).observe(document.body,{childList:true,subtree:true});
 })();</script>
+
+<script>
+// ---------- What's new this week (week 49) ----------
+window.addEventListener('load',()=>{const el=document.getElementById('p-new');if(!el)return;
+const W=[
+ ['Added','Spending power','Taxes','Your spending power today vs. H.R. 25 for all five households: the month in thirds, the prebate, today\'s rate marked on the graph, and a click from each major budget down to its items.','spower'],
+ ['Added','Blue team prices and compliance costs','Taxes','Footnotes on the time and money lost to today\'s tax code (about 7.1 billion hours and $536 billion a year) and the page counts: H.R. 25 is 132 pages; the tax code and regulations run to tens of thousands.','spower'],
+ ['Added','Bookmark links','Taxes','Every chart and section has a Copy link button that opens the page on that tab and spot.','spower'],
+ ['Added','National debt','Taxes','A live Debt Clock from the Treasury, your paycheck\'s share, what it does to your spending power, and Take action: letters to your officials, with the 1,000,000-letter and 150-million-citizen campaign meters.','debt'],
+ ['Added','Federal debt','Lean Civics','Who gets paid first, House and Senate rules vs. NBBF decision rules, how bills are packaged, the four-month review, the five-year plan and a look ahead to 2075, your officials\' record, and the bills started and still needed.','lc_debt'],
+ ['Changed','Family-first budget order accepted','Lean Civics','Family → Local → State → National is now in both control sets: AGCL AMD-003 and NBBF CONTROL 03 §12A (accepted Nov 29, 2026).','lc_debt'],
+ ['Changed','Letters to officials','Politics','Every letter now asks officials at every level to create a national team or join a state team that works openly with citizen taxpayers toward taxpayer supremacy and 100% taxpayer telemetry.','debt'],
+ ['Behind the scenes','Closing a week sets up the next one','Files','Sealing a week now makes the next week\'s folder, a blank deck and its close list of open items (in review).',''],
+ ['Behind the scenes','Work cards run end to end','Lean Civics','A change to the NBBF controls went from work card to Cursor to GitHub Desktop to a pull request that the Human Engineer merged.','']];
+const tag=t=>`<span class="tag" style="background:${t==='Added'?'var(--blueT);color:var(--blueD)':t==='Changed'?'var(--orangeT);color:var(--orangeD)':'#eee;color:#444'}">${t}</span>`;
+el.innerHTML=`<div class="w48"><h2>What's new this week</h2><p class="note">Week 49 (Sun Nov 29 – Sat Dec 5, 2026). Everything added or changed on this page this week. Click Show me to jump there.</p>
+<table><tr><th>Type</th><th>Feature</th><th>Where</th><th>What it does</th><th></th></tr>${W.map(w=>`<tr><td>${tag(w[0])}</td><td><b>${w[1]}</b></td><td>${w[2]}</td><td>${w[3]}</td><td style="white-space:nowrap">${w[4]?`<a href="#" data-goto="${w[4]}">Show me →</a>`:''}</td></tr>`).join('')}</table>
+<p class="note">Labels are words, not colors: Added, Changed, Behind the scenes.</p></div>`});
+</script>
 </body></html>
