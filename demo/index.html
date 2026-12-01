@@ -45,13 +45,14 @@ const PKEY=(()=>{try{return (location.hash||'').replace('#','').split('&')[0]||'
 const D=PROFILES[PKEY]||PROFILES.jordan;
 const $=s=>document.querySelector(s),money=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const IC={lean:'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>',week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',tax:'<path d="M3 21h18M4 10h16M12 3l8 5H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>',teams:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.2 1.3-4 3-4.5"/>',
+const IC={ptax:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-5h4v5"/>',lean:'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>',week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',tax:'<path d="M3 21h18M4 10h16M12 3l8 5H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>',teams:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.2 1.3-4 3-4.5"/>',
 community:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',politics:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',arts:'<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/><path d="M12 21c-1.5-1-1.5-3 0-4s3 0 4-1"/>',files:'<path d="M3 6h6l2 2h10v11H3z"/>'};
 const C={blue:['--blue','--blueT','--blueD'],orange:['--orange','--orangeT','--orangeD'],mag:['--mag','--magT','--magD'],gray:['--gray','--grayT','--grayD']};
 const teamTabs=D.teams.map((t,i)=>['team'+i,t.name]).concat([['invite','Invite a member'],['agree','Member agreement']]);
 const SECTIONS=[
- {id:'week',name:'My week',c:'blue',tabs:[['new',"What's new"],['onboard','Onboarding'],['open','Taxes + budget'],['glance','At a glance'],['event','Life event'],['where','Where it went'],['budget','Budget'],['cash','Cash'],['checks','Checks'],['ledger','Bank ledger'],['missed','Missed receipts'],['share',"What you'll share"],['teamrep','Team Report'],['pjson','Packet file (JSON)'],['jsonrep','All JSON report']]},
+ {id:'week',name:'My week',c:'blue',tabs:[['today','Today'],['close','Close list'],['new',"What's new"],['onboard','Onboarding'],['open','Taxes + budget'],['glance','At a glance'],['event','Life event'],['where','Where it went'],['budget','Budget'],['cash','Cash'],['checks','Checks'],['ledger','Bank ledger'],['missed','Missed receipts'],['share',"What you'll share"],['teamrep','Team Report'],['pjson','Packet file (JSON)'],['jsonrep','All JSON report']]},
  {id:'tax',name:'Taxes',c:'blue',tabs:[['nowagcl','Now vs AGCL'],['paycheck','Paycheck'],['builtin','Built-in tax'],['coffee','Coffee at home'],['ssprop','Social Security'],['paid','Taxes paid'],['disc','Discovery'],['maps','Maps'],['levels','Levels'],['per100','Per-100'],['spower','Spending power'],['debt','National debt']]},
+ {id:'ptax',name:'Property tax',c:'blue',tabs:[['pt_paper','White paper'],['pt_bill','The bill + fees'],['pt_ballot','My ballot'],['pt_map','Political map'],['pt_budget','Budgets and people'],['pt_pay','Officeholder pay'],['pt_kpers','KPERS health'],['pt_teach','Teacher pay'],['pt_past','Past years']]},
  {id:'teams',name:'Teams',c:'orange',tabs:teamTabs},
  {id:'community',name:'Community',c:'orange',tabs:[['groups','Groups and Pages'],['joined','New members'],['events','Events'],['shep','Shepherding']]},
  {id:'politics',name:'Politics',c:'mag',tabs:[['officials','Officials'],['letters','Letters (CE4)'],['bills','Bills (CE5)'],['elections','Elections'],['letter','Write a letter'],['replies','Replies (sample)']]},
@@ -398,6 +399,46 @@ function letter(k,from){const o=OFF[k],L=letterNumbers(k,from),name=o[2].startsW
  document.getElementById('letcopy').onclick=()=>copyText(document.getElementById('lettxt').value)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-letter]');if(a){e.preventDefault();letter(a.dataset.letter,a.dataset.from);gotoTab('letter')}});
 
+// ---------- today (morning report) ----------
+// One template for every member. /pf-dashboard fills TODAY from the member's own repos.
+// The public demo uses fictional sample data only.
+const TODAY_SAMPLE={who:'Jordan (sample)',day:'Sunday, Nov 29',
+ meds:[['Morning',[['Blood-pressure tablet (sample)','1 tablet']]],['Once a day',[['Vitamin D (sample)','1 dose']]],['Bedtime',[['Cholesterol tablet (sample)','1 tablet']]]],
+ ex:[['E1','Walk','20 minutes']],
+ heads:['Sample: a refill ran out. Call the pharmacy Monday.'],
+ tasks:[['Open the LLC bank account','Mon','DUE'],['Push this week\'s team packet','Sun 2:00 PM','DUE']],
+ money:{bal:'$212.40',asof:'Sat 5:30 PM [V]',next:'Thu · paycheck ~$1,400 [E]',days:'4 days',card:'Card owes $640.10 [V] · pay in full Thu'},
+ plan:[['Groceries',0,90],['Eating out (1×)',0,20],['Coffee bought',0,0],['Fuel',0,30]],
+ bills:[['Mon','Phone','$65.00'],['Thu','Card paid in full','~$640'],['Fri','Electric','~$95']],
+ save:[['Business checking','$0 of $300','Thu'],['Tax set-aside','$0 of $200','next SS day']],
+ tip:'Cook once on Sunday for three days, and brew coffee at home. Log each skipped purchase as a $10 savings block.'};
+const TODAY=(typeof TODAY_PRIVATE!=='undefined')?TODAY_PRIVATE:TODAY_SAMPLE;
+function todayTab(){const T=TODAY,tg=t=>`<span class="tag" style="background:${/UNDER|ON PLAN|DONE/.test(t)?'var(--blueT);color:var(--blueD)':'var(--orangeT);color:var(--orangeD)'}">${t}</span>`;
+ const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #eee"><span>${a}</span><b>${b}</b></div>`;
+ const chk=(id,n,d)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0"><input type="checkbox" data-tlog="${esc(id)}" style="width:22px;height:22px"><span>${esc(n)}<br><span class="note" style="margin:0">${esc(d)}</span></span></label>`;
+ let mi=0;
+ document.getElementById('p-today').innerHTML=`<div class="w48"><h2>Today · ${esc(T.day)} · ${esc(T.who)}</h2>
+ ${T.private?'<p class="note" style="background:var(--blueT);padding:8px;border-radius:8px">Private: your real data. Never posted, pushed to a team repo or shared.</p>':''}
+ <div class="cards">
+  <div class="card"><div class="note">Health</div>${T.meds.map(([g,items])=>`<div style="font-weight:600;color:var(--blueD);margin-top:6px">${g}</div>`+items.map(([n,d])=>chk('M'+(++mi),n,d)).join('')).join('')}
+   <div style="font-weight:600;color:var(--blueD);margin-top:6px">Exercise</div>${T.ex.map(([id,n,d])=>chk(id,id+' · '+n,d)).join('')}
+   ${T.heads.map(h=>`<div style="background:var(--orangeT);border-radius:8px;padding:6px 8px;margin-top:6px;font-size:14px"><b>Heads-up:</b> ${esc(h)}</div>`).join('')}
+   <button class="btn" id="tlogb" style="margin-top:10px">Log today</button><pre id="tlogl" style="white-space:pre-wrap;display:none;font-size:12px"></pre>
+   <div class="note">Copies one line for the Daily review. Follow your doctor's or pharmacist's instructions for any missed dose.</div></div>
+  <div class="card"><div class="note">Top tasks</div>${T.tasks.map(([t,w,s])=>row(esc(t)+'<br><span class="note" style="margin:0">'+esc(w)+'</span>',tg(s))).join('')}</div>
+  <div class="card"><div class="note">Money</div><div class="big">${esc(T.money.bal)}</div><div class="note" style="margin:0">Checking, ${esc(T.money.asof)}</div>
+   ${row('Next money in',esc(T.money.next))}${row('Make it last',esc(T.money.days))}${row('Card',esc(T.money.card))}</div>
+ </div>
+ <div class="cards" style="margin-top:12px">
+  <div class="card"><div class="note">Plan vs. actual this week</div>${T.plan.map(([n,sp,tgt])=>row(esc(n),'$'+sp+' of $'+tgt+' '+tg(sp>tgt?'OVER':(tgt===0?'ON PLAN':'UNDER')))).join('')}</div>
+  <div class="card"><div class="note">Next 7 days</div>${T.bills.map(([d,n,a])=>row(esc(d)+' · '+esc(n),esc(a))).join('')}</div>
+  <div class="card"><div class="note">Savings chain</div>${T.save.map(([n,v,w])=>row(esc(n)+'<br><span class="note" style="margin:0">funded '+esc(w)+'</span>',esc(v))).join('')}${T.chain?'<div class="note">Chain check: '+esc(T.chain)+'</div>':''}</div>
+ </div>
+ <div class="card" style="margin-top:12px;background:var(--blueT)"><div class="note">Today's suggestion</div>${esc(T.tip)}</div>
+ <p class="note">Team activity is under the Teams tab. Colors are blue and orange with word labels only.</p></div>`;
+ const b=document.getElementById('tlogb');if(b)b.onclick=()=>{const line=(T.date||'today')+' | health: '+[...document.querySelectorAll('[data-tlog]')].map(c=>c.dataset.tlog+' '+(c.checked?'yes':'no')).join(' | ');
+  const p=document.getElementById('tlogl');p.textContent=line;p.style.display='block';try{copyText(line);b.textContent='Copied. Paste it to Claude'}catch(e){}}}
+
 // ---------- onboarding ----------
 const ONB={jordan:[2,2,1,2,2,1,2,0,2,2],maria:[2,2,1,1,1,0,1,0,2,2],ruth:[2,2,1,2,1,0,1,0,2,1],lewis:[2,2,1,2,2,1,2,0,2,2],reyes:[2,2,2,2,2,2,2,1,2,2]};
 const COV={jordan:86,maria:61,ruth:72,lewis:80,reyes:91};
@@ -495,7 +536,7 @@ window.W48X=()=>{const e=extras(),n=Object.keys(e.agcl_survey).length;return [
  ['Savings blocks',`${e.savings_blocks.count} blocks (${e.savings_blocks.verified} verified)`,'Each block is $10 moved to savings from a named source; teammates see the count.'],
  ['Letters and replies',`${e.letters_sent} sent · ${e.replies_received} replies`,'Letters to officials this week (CE4).']]};
 window.W48J=()=>{let o;try{o=JSON.parse(D.packet_raw)}catch(e){o=D.packet_v1||{}}o.week48_additions=extras();return JSON.stringify(o,null,2)};
-function build(){onboarding();rule72();survey();replies();frameworks();cebudgets();Object.keys(LC).forEach(leanTab);
+function build(){todayTab();onboarding();rule72();survey();replies();frameworks();cebudgets();Object.keys(LC).forEach(leanTab);
  document.getElementById('p-letter').innerHTML='<div class="w48"><h2>Write a letter</h2><p class="note">Click "Write to them" under any official at the top of a tab. The letter is built from that tab\'s real numbers.</p></div>';addBars()}
 build();
 new MutationObserver(()=>setTimeout(addBars,0)).observe(document.getElementById('main'),{childList:true,subtree:false});
@@ -584,7 +625,9 @@ function linkify(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TE
 let busy=false;const run=()=>{if(busy)return;busy=true;try{linkify(document.body)}finally{busy=false}};
 run();new MutationObserver(()=>{if(!busy)setTimeout(run,0)}).observe(document.body,{childList:true,subtree:true});
 })();</script>
-
+<script>(function(){const e=document.getElementById('p-close');if(!e)return;const t=x=>`<span class="tag" style="background:${x==='DONE'?'var(--blueT);color:var(--blueD)':'var(--orangeT);color:var(--orangeD)'}">${x}</span>`;
+const L=[['DONE','Every week transaction logged and tagged',''],['DONE','Checking and card balances recorded',''],['OPEN','One card export missing for this week','Save the export in csv/'],['OPEN','Two receipts still to come','RCPTgo'],['OPEN','Team packet for this week','Build, review, push by Sun 2:00 PM'],['LAST','Rename the Main deck to _PFM-Main_Closed, then seal, then push','Seal This Week.cmd']];
+e.innerHTML=`<div class="w48"><h2>Close list: what's missing to close the week (sample)</h2><p class="note">In each member's own PFM-Main deck this list is built from their real records. Close in this order: finish the list → rename → seal → push.</p><table><tr><th>Status</th><th>Item</th><th>What to do</th></tr>${L.map(c=>`<tr><td>${t(c[0])}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('')}</table></div>`})();</script>
 <script>
 // ---------- What's new this week (week 49) ----------
 window.addEventListener('load',()=>{const el=document.getElementById('p-new');if(!el)return;
@@ -603,4 +646,764 @@ el.innerHTML=`<div class="w48"><h2>What's new this week</h2><p class="note">Week
 <table><tr><th>Type</th><th>Feature</th><th>Where</th><th>What it does</th><th></th></tr>${W.map(w=>`<tr><td>${tag(w[0])}</td><td><b>${w[1]}</b></td><td>${w[2]}</td><td>${w[3]}</td><td style="white-space:nowrap">${w[4]?`<a href="#" data-goto="${w[4]}">Show me →</a>`:''}</td></tr>`).join('')}</table>
 <p class="note">Labels are words, not colors: Added, Changed, Behind the scenes.</p></div>`});
 </script>
+<style id="ptx-css">:root{--blueD:#173F7A;--orangeD:#7A4508;--card:#fff}
+.ptx{font-size:15px;line-height:1.45;max-width:1100px}
+.ptx h2{font-size:21px;margin:4px 0 10px}
+.ptx h3{font-size:17px;margin:14px 0 6px}
+.ptx .xnote{color:var(--muted);font-size:14px;margin:6px 0}
+.ptx .xtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+.ptx .xtile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ptx .xtile .xk{color:var(--muted);font-size:14px}
+.ptx .xtile .xv{font-size:26px;font-weight:bold;margin:4px 0}
+.ptx .xtile .xs{font-size:13px;color:var(--muted)}
+.ptx .xtile.due{border:2px solid var(--orange)}
+.ptx table{border-collapse:collapse;width:100%;background:var(--card);margin:8px 0;font-size:15px}
+.ptx th,.ptx td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.ptx th{background:#f1f3f4}
+.ptx td.n,.ptx th.n{text-align:right;white-space:nowrap}
+.ptx tr.tot td{font-weight:bold;background:#f6f8fb}
+.ptx .xtag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;font-weight:bold}
+.ptx .xV{background:var(--blueT);color:var(--blueD)}
+.ptx .xC{background:#ececec;color:#333}
+.ptx .xQ{background:var(--orangeT);color:var(--orangeD)}
+.ptx .xcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+.ptx .xcard.warn{background:var(--orangeT);border-color:var(--orange)}
+.ptx .xbar{display:grid;grid-template-columns:190px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.ptx .xtrack{height:22px;background:#eee;border-radius:4px;overflow:hidden}
+.ptx .xfill{height:100%}
+.ptx .xf1{background:var(--blue)}
+.ptx .xf2{background:var(--orange)}
+.ptx .xf3{background:repeating-linear-gradient(45deg,var(--blue) 0 6px,#7fa3d6 6px 12px)}
+.ptx .xf4{background:#999}
+.ptx .xfiles li{margin:6px 0}
+.ptx code{background:#f1f3f4;padding:1px 5px;border-radius:4px;font-size:14px}
+.ptx pre{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:13px;max-height:520px;white-space:pre-wrap}
+.ptx .xchg-up{color:var(--orangeD);font-weight:bold}
+.ptx .xchg-dn{color:var(--blueD);font-weight:bold}
+.ptx .xmpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.ptx figure.xmp{margin:0}.ptx figcaption{font-size:14px;margin-bottom:4px}.ptx figcaption span{color:var(--muted);font-size:13px}
+.ptx .xrb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.ptx .xrb>div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;background:#fff}.ptx .xrb .xr{border-left:5px solid #C9761A}.ptx .xrb .xb{border-left:5px solid #2A62B0}
+.ptx section,.ptx .sec{display:block}</style>
+<template id="src-pt_paper"><div class="card" style="background:#FBEEDD;border:1.5px solid #C9761A;margin:0 0 10px"><b>Sample person (Jordan).</b> Address, PIN and parcel numbers are made up. Every other figure, rate and percentage is the same as the real record, so the page shows exactly how the real one works.</div><div class="ptx" id="t-wp">
+<style>
+#t-wp{max-width:1040px}#t-wp p{line-height:1.55;margin:8px 0}#t-wp h3{margin-top:22px;border-bottom:2px solid var(--blueT);padding-bottom:4px}
+#t-wp .xlede{font-size:18px;background:var(--blueT);border-left:5px solid var(--blue);padding:12px 16px;border-radius:6px}
+#t-wp .xlvl{display:inline-block;font-size:12px;font-weight:bold;padding:1px 7px;border-radius:4px;background:#eef1f5;color:#333}
+#t-wp .xfn{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.xrb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.xrb>div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;background:#fff}
+.xrb .xr{border-left:5px solid var(--orange)}.xrb .xb{border-left:5px solid var(--blue)}
+#t-wp td small{color:var(--muted)}
+@media print{nav,header .xbanner{display:none}.xp{display:block!important}}
+</style>
+<h2>White paper: One House, Eight Levy Lines, Four Taxing Bodies</h2>
+<p class="xnote">The property taxes on 4471 N Prairie Wind Ct, Wichita, Kansas, 2005–2026, and the people who set them. Prepared for Jordan (sample person) by Claude (Opus 5.5), Nov 30, 2026. Sources: the 8 county documents in <code>Artifacts/2026-49-12-05/Tax-Documents</code>, the county tax site, official GIS district layers and the cited public sources. Labels: <span class="xtag xV">V</span> documented · <span class="xtag xC">C</span> calculated · <span class="xtag xQ">?</span> unknown or UNVERIFIED. Not legal or tax advice.</p>
+
+<p class="xlede"><b>Bottom line.</b> Your 2026 property tax is <b>$2,523.75</b>, down 4.8% from 2025, but up <b>48%</b> since 2017 and <b>81%</b> since 2005 <span class="xtag xC">C</span>. Tax rates barely moved; your home's value did. Eight separate levies from four taxing bodies land on one house. Only some of the people who set them are elected by you, and the next chance to vote on most of them is November 2027 or November 2028.</p>
+
+<h3>1. The property</h3>
+<table>
+<tr><th>Item</th><th>Value</th><th>Label</th></tr>
+<tr><td>Situs address</td><td>4471 N Prairie Wind Ct, Wichita, KS 67212 · Lot 9, Block 1, Sample Creek Addition</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>IDs</td><td>PIN 00987650 · AIN 133099990001000 · Quick Ref R999901 · Geo Code D 99990 · Tax unit 6720</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>House</td><td>Single-family home (sample; details withheld on the public page)</td><td></td></tr>
+
+
+
+</table>
+
+<h3>2. How your value was set</h3>
+<p>Kansas taxes residential property on 11.5% of appraised value <span class="xtag xV">V</span> (assessment rate on your 2026 valuation notice). The county appraiser ran five value estimates and then overrode them:</p>
+<table>
+<tr><th>Method</th><th class="xn">2026 estimate</th><th class="xn">vs. final value</th></tr>
+<tr><td>Cost (land + depreciated building)</td><td class="xn">$205,710</td><td class="xn">+5.3%</td></tr>
+<tr><td>Indexed (last year trended forward)</td><td class="xn">$217,300</td><td class="xn">+11.2%</td></tr>
+<tr><td>MRA (statistical model)</td><td class="xn">$230,700</td><td class="xn">+18.1%</td></tr>
+<tr><td>Market (comparable sales)</td><td class="xn">$243,500</td><td class="xn">+24.6%</td></tr>
+<tr><td>Weighted comparables</td><td class="xn">$253,600</td><td class="xn">+29.8%</td></tr>
+<tr class="xtot"><td>Final value (method OVR, "Cost Override")</td><td class="xn">$195,420</td><td class="xn">—</td></tr>
+</table>
+<p class="xnote">All estimates <span class="xtag xV">V</span> from the property record card; percentages <span class="xtag xC">C</span>. $195,420 is 95% of the cost estimate (0.95 × $205,710 = $195,424.50, rounded down) <span class="xtag xC">C</span>, which matches the county's published "override at 95% of the estimate" reason. Depreciation: replacement cost new $200,380, 82% good, $164,310 building value <span class="xtag xV">V</span>.</p>
+<p><b>What this means:</b> the county valued your house below every one of its own market-based estimates. An appeal arguing the value is too high would be hard to win on the county's own numbers <span class="xtag xC">C</span>. The value fell 2.9% this year mainly because land was revalued from $43,000 to $41,400 and the building from $158,200 to $154,020 <span class="xtag xV">V</span>.</p>
+
+<h3>3. Who taxes this house, and how much (2026)</h3>
+<table>
+<tr><th>Code</th><th>Levy</th><th>Body that sets it</th><th class="xn">Mills</th><th class="xn">2026 tax</th><th class="xn">Share</th></tr>
+<tr><td>0101</td><td>State</td><td>Kansas Legislature (repealed by SB 35)</td><td class="xn">0.000</td><td class="xn">$0.00</td><td class="xn">0%</td></tr>
+<tr><td>0201</td><td>Sedgwick County</td><td>Board of County Commissioners</td><td class="xn">26.755</td><td class="xn">$601.27</td><td class="xn">23.8%</td></tr>
+<tr><td>0518</td><td>City of Wichita</td><td>Wichita City Council</td><td class="xn">32.208</td><td class="xn">$723.81</td><td class="xn">28.7%</td></tr>
+<tr><td>0609</td><td>USD 266 general</td><td>Maize Board of Education</td><td class="xn">14.621</td><td class="xn">$328.58</td><td class="xn">13.0%</td></tr>
+<tr><td>0609</td><td>USD 266 SC (capital outlay)</td><td>Maize Board of Education</td><td class="xn">7.999</td><td class="xn">$179.76</td><td class="xn">7.1%</td></tr>
+<tr><td>0609</td><td>USD 266 SG (statewide school levy)</td><td>Kansas Legislature sets the 20 mills; collected for school finance</td><td class="xn">20.000</td><td class="xn">$276.96</td><td class="xn">11.0%</td></tr>
+<tr><td>0752</td><td>USD 266 bond</td><td>Voter-approved bonds; Maize board levies the payments</td><td class="xn">17.394</td><td class="xn">$390.90</td><td class="xn">15.5%</td></tr>
+<tr><td>0809</td><td>USD 266 recreation commission</td><td>Appointed recreation commission</td><td class="xn">1.000</td><td class="xn">$22.47</td><td class="xn">0.9%</td></tr>
+<tr class="xtot"><td></td><td>Total</td><td></td><td class="xn">119.977</td><td class="xn">$2,523.75</td><td class="xn">100%</td></tr>
+</table>
+<p class="xnote">Mills and tax <span class="xtag xV">V</span>; shares <span class="xtag xC">C</span>. "SC" is the Capital Outlay fund and the "USD 266" line is the Supplemental General (Local Option Budget) plus Cost of Living funds, confirmed against the district's 2026–27 budget filing <span class="xtag xC">C</span> (see the Fees tab). The SG line is taxed on value minus a $75,000 appraised exemption ($8,625 assessed), which saves you $172.50 this year <span class="xtag xC">C</span>. The 20-mill rate was reauthorized for school years 2025–26 and 2026–27 (HB 2125, 2025) <span class="xtag xV">V</span>. Plus a $4.00 county solid waste fee (special assessment), kept separate.</p>
+<div class="xrb"><div class="xr"><b>Red team:</b> Calling 28.7% "city" and 23.8% "county" understates schools. Counting the bond, capital outlay and SG together, education is 47.5% of your bill <span class="xtag xC">C</span>.</div><div class="xb"><b>Blue team:</b> The SG levy is a state school-finance tax that only prints under USD 266. Until it is traced to where the money ends up, it should not be counted as purely local school spending.</div></div>
+
+<h3>4. Twenty-one years of history</h3>
+<table>
+<tr><th>Measure</th><th class="xn">2017</th><th class="xn">2026</th><th class="xn">Change</th></tr>
+<tr><td>Appraised value</td><td class="xn">$122,700</td><td class="xn">$195,420</td><td class="xn">+59.3%</td></tr>
+<tr><td>Assessed value</td><td class="xn">14,111</td><td class="xn">22,473</td><td class="xn">+59.3%</td></tr>
+<tr><td>Total mill rate</td><td class="xn">124.110</td><td class="xn">119.977</td><td class="xn">−3.3%</td></tr>
+<tr><td>General tax</td><td class="xn">$1,705.32</td><td class="xn">$2,523.75</td><td class="xn">+48.0%</td></tr>
+</table>
+<p>The pattern is simple: rates held nearly flat while values climbed, so the bill climbed with them <span class="xtag xC">C</span>. Your largest jumps were 2024 (+9.9%, value +13%) and 2025 (+8.8%, value +10%) <span class="xtag xC">C</span>. You have paid <b>$38,516.88</b> on this house since tax year 2005 <span class="xtag xC">C</span>. A storm sewer special assessment (project 67281A, 1993–2007) explains the extra ~$116 a year through 2007 <span class="xtag xV">V</span>.</p>
+<p><b>Payment record:</b> on time every year but 2022, when the first half was paid Dec 22 and drew $8.34 interest <span class="xtag xV">V</span>. In 2025 your payments came up $2.00 short; $0.15 interest and a $1.00 fee followed, for the $3.15 balance (the 2026 bill shows $3.18) <span class="xtag xC">C</span>.</p>
+
+<h3>5. Budgets kept growing while your bill fell</h3>
+<p>Your 2026 tax fell $128.62. Two things did that: the state dropped its 1.5-mill building levy (SB 35, 2025), worth $34.71 to you, and your assessed value fell 2.9% <span class="xtag xC">C</span>. Neither was a local spending cut. Every local budget on your tax sheet grew: county +4.6%, city +7.4%, USD 266 general +8.0%, USD 266 bond, SC and recreation about +7.5% each <span class="xtag xV">V</span>. If values rise again next year at today's rates, your bill rises with them <span class="xtag xC">C</span>.</p>
+<p>A new school bond for Maize USD 266 is headed toward a <b>March 2, 2027</b> vote, if the State Board of Education approves it <span class="xtag xV">V</span> (Maize USD 266 news release, June 2026). Its cost per home is not yet published <span class="xtag xQ">?</span>.</p>
+
+<h3>6. Your districts</h3>
+<table>
+<tr><th>Level</th><th>Your district</th><th>Source</th></tr>
+<tr><td>U.S. House</td><td>Kansas 4th District</td><td>U.S. Census Geocoder; county GIS</td></tr>
+<tr><td>Kansas Senate</td><td>District 27</td><td>Census Geocoder; county GIS</td></tr>
+<tr><td>Kansas House</td><td>District 94</td><td>Census Geocoder; county GIS</td></tr>
+<tr><td>State Board of Education</td><td>District 10</td><td>County GIS</td></tr>
+<tr><td>County Commission</td><td>District 3</td><td>County GIS</td></tr>
+<tr><td>Wichita City Council</td><td>District 5</td><td>County GIS</td></tr>
+<tr><td>School district</td><td>Maize USD 266, member District 1</td><td>Census Geocoder; county GIS</td></tr>
+<tr><td>Voting precinct</td><td>withheld on the sample page</td><td>County GIS (layer updated Sep 2025)</td></tr>
+</table>
+<p class="xnote">All <span class="xtag xV">V</span>, read Nov 30, 2026 from official geography services for your home's location. Confirm your polling place before any election at the Kansas VoterView site.</p>
+
+<h3>7. Who holds each office, and when the term ends</h3>
+<table>
+<tr><th>Level</th><th>Office</th><th>Officeholder</th><th>Current term ends</th><th>Sets your property tax?</th></tr>
+<tr><td><span class="xlvl">Federal</span></td><td>President</td><td>Donald J. Trump (R)</td><td>Jan 20, 2029</td><td>No</td></tr>
+<tr><td><span class="xlvl">Federal</span></td><td>U.S. Senator</td><td>Jerry Moran (R)</td><td>Jan 3, 2029</td><td>No</td></tr>
+<tr><td><span class="xlvl">Federal</span></td><td>U.S. Senator</td><td>Roger Marshall (R) · <b>lost</b> Nov 3, 2026 to Adam Hamilton (D)</td><td>Jan 3, 2027 · Hamilton serves to Jan 3, 2033</td><td>No</td></tr>
+<tr><td><span class="xlvl">Federal</span></td><td>U.S. Representative, KS-4</td><td>Ron Estes (R) · re-elected Nov 3, 2026</td><td>Jan 3, 2027 · new term to Jan 3, 2029</td><td>No</td></tr>
+<tr><td><span class="xlvl">State</span></td><td>Governor</td><td>Laura Kelly (D) · term-limited; Cindy Holscher (D) elected, with Lt. Gov.-elect K.C. Ohaebosim</td><td>Jan 11, 2027 <small>[C]</small> · Holscher to Jan 2031 <small>[C]</small></td><td>Signs or vetoes tax laws (SB 35 was signed)</td></tr>
+<tr><td><span class="xlvl">State</span></td><td>Kansas Senate, District 27</td><td>Joe Claeys (R)</td><td>Jan 8, 2029</td><td>Yes: votes on statewide levies, exemptions and the 20-mill SG levy</td></tr>
+<tr><td><span class="xlvl">State</span></td><td>Kansas House, District 94</td><td>Leo Delperdang (R) · re-elected unopposed Nov 3, 2026</td><td>Jan 11, 2027 <small>[C]</small> · new term to Jan 8, 2029 <small>[C]</small></td><td>Yes: same as above</td></tr>
+<tr><td><span class="xlvl">State</span></td><td>State Board of Education, District 10</td><td>Debby Potter (R)</td><td>January 2029</td><td>Indirect: approves school bond plans before they reach voters</td></tr>
+<tr><td><span class="xlvl">County</span></td><td>County Commission, District 3</td><td>Stephanie Wise (R)</td><td>Jan 8, 2029</td><td>Yes: county budget and mill levy (26.755)</td></tr>
+<tr><td><span class="xlvl">County</span></td><td>County Clerk</td><td>Kelly Arnold (R)</td><td>January 2029 <small>[C]</small></td><td>Computes levies and the tax roll</td></tr>
+<tr><td><span class="xlvl">County</span></td><td>County Treasurer</td><td>Brandi Baily (R)</td><td>Jan 8, 2029</td><td>Bills and collects; does not set rates</td></tr>
+<tr><td><span class="xlvl">County</span></td><td>County Appraiser (appointed)</td><td>Deanna Aspedon</td><td><small>[?] appointed, not elected</small></td><td>Sets your value</td></tr>
+<tr><td><span class="xlvl">City</span></td><td>Mayor of Wichita</td><td>Lily Wu</td><td>Jan 10, 2028</td><td>Yes: one of 7 council votes on city budget (32.208 mills)</td></tr>
+<tr><td><span class="xlvl">City</span></td><td>City Council, District 5</td><td>J.V. Johnston</td><td>January 2028 <small>[C]</small></td><td>Yes: city budget and levy</td></tr>
+<tr><td><span class="xlvl">School</span></td><td>USD 266 board, District 1, Position 1</td><td>Andrew Johnson</td><td>January 2028 <small>[?]</small></td><td>Yes: general, capital outlay and bond levies (all 7 members vote)</td></tr>
+<tr><td><span class="xlvl">School</span></td><td>USD 266 board, District 1, Position 4</td><td>Kerry Fellows (took office Jan 12, 2026)</td><td>January 2030 <small>[C]</small></td><td>Yes</td></tr>
+<tr><td><span class="xlvl">School</span></td><td>USD 266 board, At-large, Position 7</td><td>Troy Palmer (took office Jan 8, 2024)</td><td>January 2028 <small>[C]</small></td><td>Yes</td></tr>
+<tr><td><span class="xlvl">Special</span></td><td>USD 266 Recreation Commission</td><td>Five appointed members (K.S.A. 12-1926) · names not yet pulled</td><td><small>[?]</small></td><td>Yes: its own 1-mill levy; members are appointed, not elected</td></tr>
+</table>
+<p class="xnote">Term dates are from Ballotpedia, KSDE, the Kansas Senate journal and news reports cited in Sources; <small>[C]</small> = worked out from the election year and the term length; <small>[?]</small> = not confirmed. Wichita council and USD 266 terms are four years, elected in odd-numbered Novembers. Kansas legislative terms begin the second Monday of January. The county's GIS layers still list the pre-election officeholders.</p>
+<div class="xrb"><div class="xr"><b>Red team:</b> Of the 8 levies, the one you can least influence is the recreation commission: its members are appointed, so no ballot ever reaches them directly.</div><div class="xb"><b>Blue team:</b> It is 1 mill ($22.47). The governing bodies that appoint its members are elected, so accountability runs through them.</div></div>
+
+<h3>8. Your next chances to vote on these offices</h3>
+<table>
+<tr><th>Date</th><th>What is on the ballot for you</th></tr>
+<tr><td>Mar 2, 2027 <small>[pending State Board approval]</small></td><td>Maize USD 266 school bond</td></tr>
+<tr><td>Nov 2027 <small>[C]</small></td><td>Wichita mayor and City Council District 5; USD 266 Positions 1 and 7</td></tr>
+<tr><td>Nov 2028 <small>[C]</small></td><td>President; U.S. House; Kansas Senate 27; Kansas House 94; State Board District 10; County Commission District 3; County Clerk and Treasurer</td></tr>
+</table>
+<p class="xnote">Election dates for 2027 and 2028 are inferred from term cycles. Before relying on a date, check the Sedgwick County Election Office or the Kansas Secretary of State.</p>
+
+<h3>9. Findings</h3>
+<ol>
+<li>Your tax is driven by value, not rates: +59% value against a −3% rate change since 2017.</li>
+<li>Education is 47.5% of the bill; the city 28.7%; the county 23.8%; the state 0% after SB 35.</li>
+<li>The appraiser's final value sits below all five of its own estimates, so a value appeal is unlikely to lower your bill.</li>
+<li>Local budgets in your tax district grew $26.3 million (6.1%) without the state line, even as your bill fell <span class="xtag xC">C</span>.</li>
+<li>Your record has one late payment (2022) and one $2.00 shortfall (2025, now $3.18).</li>
+<li>Your mailing address on file reads "Prairie Wind Dr," not "Ct."</li>
+</ol>
+
+<h3>10. Actions</h3>
+<table>
+<tr><th>When</th><th>Action</th><th>Who to contact</th></tr>
+<tr><td>By Dec 21, 2026</td><td>Pay at least the first half, $1,267.06 (clears the $3.18 from 2025 first)</td><td>Sedgwick County Treasurer</td></tr>
+
+<tr><td>Early Mar 2027</td><td>Read the 2027 valuation notice; appeals are due within 30 days of its mailing date</td><td>County Appraiser</td></tr>
+<tr><td>Before Mar 2, 2027</td><td>Get the bond's cost per $100,000 of value before voting</td><td>Maize USD 266 board</td></tr>
+<tr><td>Aug–Sep 2027</td><td>Attend or comment at budget hearings, when each body sets next year's levy</td><td>County Commission D3, City Council D5, USD 266 board</td></tr>
+<tr><td>Any time</td><td>Stewardship letters: one per levy-setting body, with your levy line and its budget growth</td><td>Wise, Johnston, Wu, USD 266 board, Claeys, Delperdang</td></tr>
+</table>
+<p class="xfn"><b>AGCL check (framework, not law):</b> Under the AGCL plan (Point 02, revenue sharing), states would eliminate property taxes to qualify for the shared consumption pool. Every levy above would need a replacement source. This paper reports today's taxes; it does not evaluate that proposal.</p>
+
+<h3>Sources</h3>
+<ul class="xfiles">
+<li>County documents (8 PDFs, SHA-256 on file): Property Taxes report pages 00–03, PropertyTax_SedgwickCounty_00987650_2026-11-30, PropertyRecord card, PropertyCostReport, ValuationNotice_00987650 (mailed Mar 1, 2026)</li>
+<li>Sedgwick County property tax site, PIN 00987650 (link removed on the sample page) · <a href="https://www.sedgwickcounty.org/appraiser/final-value-section-explanation/">Final Value Section Explanation</a> · <a href="https://www.sedgwickcounty.org/appraiser/property-record-card-code/">Property Record Card Code Descriptions</a></li>
+<li>Districts: <a href="https://geocoding.geo.census.gov/geocoder/">U.S. Census Geocoder</a> · <a href="https://gismaps.sedgwickcounty.org/arcgis/rest/services/Map/Op_Election_Dynamic_SP/MapServer">Sedgwick County election GIS</a> · <a href="https://gismaps.wichita.gov/ageweb/rest/services/MISC/Government/MapServer">Wichita government GIS</a></li>
+<li>2026 results: <a href="https://www.sedgwickcounty.org/media/74722/2026-general-official-results-election-summary.pdf">Sedgwick County official results, Nov 3, 2026</a> · <a href="https://news.ballotpedia.org/?p=52608">Ballotpedia: Kansas governor</a> · <a href="https://news.ballotpedia.org/?p=52425">Ballotpedia: U.S. Senate, Kansas</a> · <a href="https://www.newsfromthestates.com/node/436371">Kansas Reflector: Estes re-elected</a> · <a href="https://cfjctoday.com/?p=1137748">AP: Holscher, Ohaebosim</a></li>
+<li>Officeholders: <a href="https://ballotpedia.org/Joe_Claeys">Joe Claeys</a> · <a href="https://ballotpedia.org/Leo_Delperdang">Leo Delperdang</a> · <a href="https://www.ksde.gov/state-board/board-members/district-10">KSDE: Debby Potter</a> · <a href="https://ballotpedia.org/Debby_Potter">Ballotpedia: Debby Potter</a> · <a href="https://ballotpedia.org/Stephanie_Wise">Stephanie Wise</a> · <a href="https://ballotpedia.org/Brandi_Baily">Brandi Baily</a> · <a href="https://ballotpedia.org/Municipal_elections_in_Sedgwick_County,_Kansas_(2024)">Kelly Arnold (2024 election)</a> · <a href="https://ballotpedia.org/Lily_Wu">Lily Wu</a> · <a href="https://www.kmuw.org/the-range/2024-01-05/meet-your-2024-wichita-city-council-members">J.V. Johnston</a> · <a href="https://ballotpedia.org/Maize_USD_266,_Kansas">Maize USD 266 board</a></li>
+<li>Law: <a href="https://www.kslegislature.gov/li/b2025_26/measures/documents/summary_sb_35_2025">SB 35 (2025) summary</a> · <a href="https://ksrevenue.gov/pdf/2025pvdlegsum.pdf">KDOR 2025 legislative summary (HB 2125, 20 mills)</a> · <a href="https://www.kslegislature.gov/li_2020/s/statute/012_000_0000_chapter/012_019_0000_article/012_019_0026_section/012_019_0026_k.pdf">K.S.A. 12-1926 (recreation commissions)</a></li>
+<li>School bond: <a href="https://mce.usd266.com/aboutourschool/news/news-details/~board/district-news/post/maize-board-of-education-moves-bond-proposal-forward-to-strengthen-school-safety-and-opportunities-for-all-students">Maize USD 266, June 2026</a></li>
+</ul>
+</div></template>
+<template id="src-pt_bill"><div class="ptx" id="t-glance">
+<h2>At a glance</h2>
+<div class="xtiles">
+<div class="xtile xdue"><div class="xk">Minimum half payment · DUE</div><div class="xv">$1,267.06</div><div class="xs"><span class="xtag xV">V</span> by Mon Dec 21, 2026 · includes $3.18 from 2025</div></div>
+<div class="xtile"><div class="xk">Full payment</div><div class="xv">$2,530.93</div><div class="xs"><span class="xtag xV">V</span> tax $2,523.75 + waste fee $4.00 + 2025 $3.18</div></div>
+<div class="xtile"><div class="xk">2026 tax vs 2025</div><div class="xv">−$128.62</div><div class="xs"><span class="xtag xV">V</span> $2,652.37 → $2,523.75 (−4.8%)</div></div>
+<div class="xtile"><div class="xk">Assessed value</div><div class="xv">22,473</div><div class="xs"><span class="xtag xV">V</span> down 665 (−2.9%) from 23,138</div></div>
+<div class="xtile"><div class="xk">Local budgets, your tax district</div><div class="xv">+3.3%</div><div class="xs"><span class="xtag xV">V</span> $441.1M → $456.1M · every local line up 4.6%–8.0%</div></div>
+</div>
+<div class="xcard"><b>Why the bill went down:</b> the state's 1.5-mill levy went to zero (saved $34.71) and your assessed value fell 2.9%. Local governments did not spend less: every local budget on the sheet grew. <span class="xtag xC">C</span></div>
+<div class="xcard xwarn"><b>Open items</b><ul style="margin:6px 0">
+<li>Second-half due date is not printed. Kansas law sets May 10 (<a href="https://www.ksrevisor.gov/statutes/chapters/ch79/079_020_0004.html">K.S.A. 79-2004</a>). Confirm for 2027. <span class="xtag xQ">?</span></li>
+<li>The $3.18 from 2025: $2.00 of 2025 tax was underpaid, then $0.15 interest and a $1.00 fee were added (see Past years). <span class="xtag xC">C</span></li>
+<li>The 20-mill statewide school levy (SG) prints under USD 266. Which government finally receives it is not traced yet, so it is not counted as state or local. <span class="xtag xQ">?</span></li>
+<li>USD 266 name is not printed on the statement (Maize Public Schools, not yet confirmed from an official source). <span class="xtag xQ">?</span></li>
+<li>Paper original belongs in <code>Artifacts/2026-48-11-28/Bills/</code> (billing date falls in week 48). <span class="xtag xQ">?</span></li>
+</ul></div>
+</div><div class="ptx" id="t-bill">
+<h2>The bill</h2>
+<table>
+<tr><th>Field</th><th>Value</th><th>Label</th></tr>
+<tr><td>Billing date</td><td>2026-11-25</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Tax year</td><td>2026</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Owner of record (as of)</td><td>Sample Jordan, 2026-11-04</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Property</td><td>Residential, home at Prairie Wind Ct, Wichita</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Tax unit</td><td>6720</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Bill no. (last 4)</td><td>1539</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Payable to</td><td>Sedgwick County Treasurer, PO Box 2961, Wichita KS 67201</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Due date (half or full)</td><td>2026-12-21</td><td><span class="xtag xV">V</span></td></tr>
+</table>
+<h3>Amount due</h3>
+<table>
+<tr><th>Line</th><th class="xn">Amount</th><th>Label</th></tr>
+<tr><td>Net general tax (2026)</td><td class="xn">$2,523.75</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Special assessment: solid waste fee</td><td class="xn">$4.00</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Total 2026 amount</td><td class="xn">$2,527.75</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Delinquent 2025 balance</td><td class="xn">$3.18</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Payments applied · homestead advance · interest and fees</td><td class="xn">$0.00 each</td><td><span class="xtag xV">V</span></td></tr>
+<tr class="xtot"><td>Minimum half payment (includes 2025 delinquent)</td><td class="xn">$1,267.06</td><td><span class="xtag xV">V</span></td></tr>
+<tr class="xtot"><td>Full payment</td><td class="xn">$2,530.93</td><td><span class="xtag xV">V</span></td></tr>
+</table>
+<p class="xnote">Checks <span class="xtag xC">C</span>: $2,523.75 + $4.00 = $2,527.75; + $3.18 = $2,530.93. Half of $2,527.75 = $1,263.88; + $3.18 = $1,267.06. Payments go to the oldest year first, so the $3.18 clears with the first payment.</p>
+</div><div class="ptx" id="t-who">
+<h2>Who gets your money</h2>
+<p class="xnote">By level, 2026 <span class="xtag xC">C</span>. The $4.00 solid waste fee is a special assessment, kept separate from mill-levy taxes.</p>
+<div class="xbar"><span>USD 266 schools (5 lines)</span><div class="xtrack"><div class="xfill xf1" style="width:47.5%"></div></div><span class="xn">$1,198.67 · 47%</span></div>
+<div class="xbar"><span>City of Wichita</span><div class="xtrack"><div class="xfill xf2" style="width:28.7%"></div></div><span class="xn">$723.81 · 29%</span></div>
+<div class="xbar"><span>Sedgwick County</span><div class="xtrack"><div class="xfill xf3" style="width:23.8%"></div></div><span class="xn">$601.27 · 24%</span></div>
+<div class="xbar"><span>State</span><div class="xtrack"><div class="xfill xf4" style="width:0%"></div></div><span class="xn">$0.00 · 0%</span></div>
+<h3>Line by line</h3>
+<table>
+<tr><th>Code</th><th>Taxing authority</th><th class="xn">2025 mills</th><th class="xn">2026 mills</th><th class="xn">2025 tax</th><th class="xn">2026 tax</th><th class="xn">Change</th></tr>
+<tr><td>0101</td><td>State</td><td class="xn">1.500</td><td class="xn">0.000</td><td class="xn">$34.71</td><td class="xn">$0.00</td><td class="xn">−$34.71</td></tr>
+<tr><td>0201</td><td>Sedgwick County</td><td class="xn">27.567</td><td class="xn">26.755</td><td class="xn">$637.85</td><td class="xn">$601.27</td><td class="xn">−$36.58</td></tr>
+<tr><td>0518</td><td>City of Wichita</td><td class="xn">32.340</td><td class="xn">32.208</td><td class="xn">$748.28</td><td class="xn">$723.81</td><td class="xn">−$24.47</td></tr>
+<tr><td>0752</td><td>USD 266 Bond</td><td class="xn">17.247</td><td class="xn">17.394</td><td class="xn">$399.06</td><td class="xn">$390.90</td><td class="xn">−$8.16</td></tr>
+<tr><td>0609</td><td>USD 266 (general)</td><td class="xn">14.434</td><td class="xn">14.621</td><td class="xn">$333.97</td><td class="xn">$328.58</td><td class="xn">−$5.39</td></tr>
+<tr><td>0609</td><td>USD 266 SC</td><td class="xn">8.000</td><td class="xn">7.999</td><td class="xn">$185.10</td><td class="xn">$179.76</td><td class="xn">−$5.34</td></tr>
+<tr><td>0609</td><td>USD 266 SG (statewide school levy) <span class="xtag xQ">?</span></td><td class="xn">20.000</td><td class="xn">20.000</td><td class="xn">$290.26</td><td class="xn">$276.96</td><td class="xn">−$13.30</td></tr>
+<tr><td>0809</td><td>USD 266 Rec Comm</td><td class="xn">1.000</td><td class="xn">1.000</td><td class="xn">$23.14</td><td class="xn">$22.47</td><td class="xn">−$0.67</td></tr>
+<tr class="xtot"><td></td><td>Total</td><td class="xn">122.088</td><td class="xn">119.977</td><td class="xn">$2,652.37</td><td class="xn">$2,523.75</td><td class="xn">−$128.62</td></tr>
+</table>
+<p class="xnote">All figures <span class="xtag xV">V</span>. Each 2026 line recomputes as assessed value × mills to the cent <span class="xtag xC">C</span>. The SG line uses assessed value minus the $8,625 residential exemption: (22,473 − 8,625) × 0.020 = $276.96, per the statement's footnote citing K.S.A. 79-2001 (as printed; not checked against the statute here, UNVERIFIED).</p>
+</div><div class="ptx" id="t-fees">
+<style>#t-fees{max-width:1040px}#t-fees p{line-height:1.55}#t-fees h3{margin-top:22px;border-bottom:2px solid var(--blueT);padding-bottom:4px}#t-fees td small{color:var(--muted)}#t-fees tr.grp td{background:#f6f8fb;font-weight:bold}#t-fees td.ind{padding-left:26px}</style>
+<h2>Fees, and where every dollar goes</h2>
+<p class="xnote">Your 2026 statement: $2,523.75 tax + $4.00 solid waste fee + $3.18 left from 2025 = <b>$2,530.93</b> <span class="xtag xV">V</span>. Fund splits use each government's published 2026–27 budget documents; where the final levy differs slightly from the budget estimate, your dollars are split in the same proportion <span class="xtag xC">C</span>. Researched Nov 30, 2026.</p>
+
+<h3>1. Every fee and charge on this account</h3>
+<table>
+<tr><th>Charge</th><th class="xn">Amount</th><th>What it is for</th><th>Who gets it</th><th>Legal basis / source</th></tr>
+<tr><td>Solid waste user fee (special assessment, project 2639 F)</td><td class="xn">$4.00</td><td>The county's Solid Waste Plan: household hazardous waste drop-off, waste reduction, bulky-waste, tire and mattress programs, illegal-dumping enforcement and planning. Not trash pickup.</td><td>Sedgwick County solid waste programs</td><td>County resolution; base residential rate $4.00 per unit for 2026 <span class="xtag xV">V</span></td></tr>
+<tr><td>2025 unpaid tax</td><td class="xn">$2.00</td><td>The part of your 2025 tax your two payments did not cover</td><td>The same governments as your 2025 bill, by their 2025 shares</td><td>County transaction history <span class="xtag xC">C</span></td></tr>
+<tr><td>Interest on the 2025 shortfall</td><td class="xn">$0.15 + ~$0.03</td><td>Late interest. Real property rate is the K.S.A. 79-2968 rate plus 5 points: 14% for 2025, 13% for 2026</td><td><b>County General Fund</b> (by law, all of it)</td><td>K.S.A. 79-2004: "all interest herein provided shall be credited to the county general fund" <span class="xtag xV">V</span></td></tr>
+<tr><td>Fee on the 2025 shortfall</td><td class="xn">$1.00</td><td>Not explained on the county site or in the statute. The delinquent-list publication charge in K.S.A. 79-2303 is $15 per tract, not $1.</td><td><span class="xtag xQ">?</span></td><td>Ask the Treasurer: 316-660-9000</td></tr>
+<tr><td>Card convenience fee (only if you pay by card)</td><td class="xn">2.19% (≈$55.43 on the full $2,530.93)</td><td>Card processing. A provider surcharge, <b>not a tax</b>.</td><td>The county's payment processor, not a taxing body</td><td>Printed on your statement <span class="xtag xV">V</span>; county merchant-services contract lists 2.19% credit, 1.79% debit</td></tr>
+<tr><td>Late interest if Dec 21 is missed</td><td class="xn">13%/yr</td><td>Applies to any unpaid first half after the due date</td><td>County General Fund</td><td>KDOR interest-rate memo; K.S.A. 79-2004</td></tr>
+<tr><td>Storm sewer special assessment, project 67281A (past)</td><td class="xn">~$116/yr, 1993–2007</td><td>Paid off the storm sewer built for your subdivision</td><td>City/county special assessment bonds</td><td>County special-assessment record <span class="xtag xV">V</span>; "specials" are charges for improvements to the immediate area, usually 10–15 years</td></tr>
+</table>
+<p class="xnote">Avoid the card fee: pay by check, in person with cash, or by electronic check. The county lists a $0.05 eCheck fee on its other online payment pages; confirm it applies to property tax before relying on it <span class="xtag xQ">?</span>.</p>
+
+<h3>2. Where your $2,530.93 goes, largest to smallest</h3>
+<table>
+<tr><th>Government › fund</th><th class="xn">Your dollars</th><th>What the fund pays for</th></tr>
+<tr class="xgrp"><td>City of Wichita (0518, 32.208 mills)</td><td class="xn">$723.81</td><td>Two taxing funds only: General Fund and Debt Service Fund</td></tr>
+<tr><td class="xind">General Fund + Debt Service Fund</td><td class="xn">$723.81</td><td>Split between the two not yet published for the 2026 levy <span class="xtag xQ">?</span>. In the 2027 budget, 67% of the General Fund goes to police and fire. Total 2027 operating budget about $825 million.</td></tr>
+<tr class="xgrp"><td>Sedgwick County (0201, 26.755 mills)</td><td class="xn">$601.27</td><td>2027 budget $657.7 million (recommended)</td></tr>
+<tr><td class="xind">County General Fund (23.156 mills)</td><td class="xn">$518.70</td><td>Sheriff, jail, courts support, EMS, COMCARE (mental health), health, elections, appraiser, treasurer, parks, zoo</td></tr>
+<tr><td class="xind">Wichita State University levy (1.500)</td><td class="xn">$33.60</td><td>Student support $13.84 · capital and debt (campus, aviation training center) $10.55 · board support $4.00 · economic development $1.58 · contingency $3.63 <small>[C, by WSU's 2027 shares]</small></td></tr>
+<tr><td class="xind">Debt Service (1.001)</td><td class="xn">$22.43</td><td>County general obligation, special assessment and Public Building Commission bonds</td></tr>
+<tr><td class="xind">Highway Fund (0.855)</td><td class="xn">$19.15</td><td>County roads and bridges</td></tr>
+<tr><td class="xind">Aging Services (0.330)</td><td class="xn">$7.39</td><td>Senior services</td></tr>
+<tr class="xgrp"><td>Maize USD 266, all school lines</td><td class="xn">$1,198.67</td><td>2026–27 budget authority $224.5 million all funds; about 7,500 students (headcount est.)</td></tr>
+<tr><td class="xind">Bond & Interest #1 (0752, 17.394)</td><td class="xn">$390.90</td><td>Repaying bonds already sold: $108.2 million outstanding on July 1, 2026</td></tr>
+<tr><td class="xind">Supplemental General / Local Option Budget (part of 0609 "USD 266")</td><td class="xn">$295.72</td><td>Day-to-day operations above the state formula: mainly salaries</td></tr>
+<tr><td class="xind">General Fund, statewide 20-mill levy (0609 SG)</td><td class="xn">$276.96</td><td>Required by state law; counted as local money in the state school-finance formula <small>[how it offsets state aid not yet traced]</small></td></tr>
+<tr><td class="xind">Capital Outlay (0609 SC, 7.999)</td><td class="xn">$179.76</td><td>Buildings, repairs, equipment, buses (law caps it at 8 mills)</td></tr>
+<tr><td class="xind">Cost of Living (part of 0609 "USD 266")</td><td class="xn">$32.86</td><td>A state-authorized add-on for districts with high housing costs</td></tr>
+<tr><td class="xind">Recreation Commission (0809, 1.000)</td><td class="xn">$22.47</td><td>USD 266 Recreation Commission programs (2026–27 budget $925,000)</td></tr>
+<tr class="xgrp"><td>Solid waste fee</td><td class="xn">$4.00</td><td>County Solid Waste Plan programs (2027 budget $2.70 million)</td></tr>
+<tr><td class="xind">Household Hazardous Waste</td><td class="xn">$2.03</td><td>Drop-off site for paint, chemicals, batteries, oil</td></tr>
+<tr><td class="xind">Special Projects</td><td class="xn">$0.74</td><td>Bulky waste, tire, mattress and storm cleanup events</td></tr>
+<tr><td class="xind">Waste Minimization</td><td class="xn">$0.67</td><td>Recycling and drug-disposal programs</td></tr>
+<tr><td class="xind">Project Management</td><td class="xn">$0.38</td><td>Planning and administration</td></tr>
+<tr><td class="xind">Enforcement</td><td class="xn">$0.18</td><td>Illegal dumping enforcement</td></tr>
+<tr class="xgrp"><td>Left from 2025</td><td class="xn">$3.18</td><td>$2.00 tax (2025 governments) · ~$0.18 interest (County General Fund) · $1.00 fee <small>[?]</small></td></tr>
+<tr class="xgrp"><td>State of Kansas (0101)</td><td class="xn">$0.00</td><td>1.5-mill building levy repealed by SB 35 starting tax year 2026</td></tr>
+<tr class="xtot"><td>Total</td><td class="xn">$2,530.93</td><td>Ties to your statement <span class="xtag xC">C</span></td></tr>
+</table>
+<p class="xnote">USD 266 lines tie exactly to the district's filing: the bill's "USD 266" budget of $12,497,805 equals Supplemental General $11,247,933 + Cost of Living $1,249,872, so the "USD 266" levy is those two funds <span class="xtag xC">C</span>. County fund shares use the 2027 recommended fund levies (total 26.842) scaled to the final 26.755 <span class="xtag xC">C</span>.</p>
+<div class="xcard xwarn"><b>Coming up:</b> Maize USD 266 asked the State Board for a bond election of up to <b>$213 million</b> (July 2026 board packet), headed for a March 2, 2027 vote. Combined with the $108.2 million still owed, that would roughly triple the district's bond debt <span class="xtag xC">C</span>. The district has not published the tax per $100,000 of home value <span class="xtag xQ">?</span>.</div>
+
+<h3>2b. Students served by the schools you pay for</h3>
+<table>
+<tr><th>Maize USD 266</th><th class="xn">Students (headcount)</th><th>Source</th></tr>
+<tr><td>2004–05</td><td class="xn">5,946</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2005–06</td><td class="xn">6,066</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2008–09</td><td class="xn">6,575</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2010–11</td><td class="xn">6,641</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2012–13</td><td class="xn">7,103</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2014–15</td><td class="xn">7,270</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2016–17</td><td class="xn">7,349</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2018–19</td><td class="xn">7,833</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2019–20</td><td class="xn">8,000</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2020–21</td><td class="xn">7,798</td><td>Ballotpedia (NCES)</td></tr>
+<tr><td>2022–23</td><td class="xn">7,999</td><td>Ballotpedia</td></tr>
+<tr><td>2023–24</td><td class="xn">8,067</td><td>NCES district data</td></tr>
+<tr><td>2026–27 (district estimate)</td><td class="xn">7,500 <small>+ 485 virtual FTE</small></td><td>USD 266 budget filing, est. funded headcount PK-12</td></tr>
+</table>
+<p class="xnote">Full-time-equivalent enrollment grew from 5,740.9 (2005) to 7,792.5 (2025), +35.7% (KansasOpenGov). Headcount 2004–05 to 2023–24 is also +35.7% <span class="xtag xC">C</span>. The 2026–27 figure is the district's budgeting estimate on a different basis (funded headcount, virtual students counted separately), so it should not be read as a 500-student drop <span class="xtag xQ">?</span>. Classroom teachers rose from 305.5 to 471.3 over 2005–2024, +54.3% (KansasOpenGov).</p>
+<p><b>Property tax per student:</b> USD 266 expects $48,967,309 in property tax for 2026–27 (all school levies except recreation). Divided by 7,500 students, that is about <b>$6,529 per student</b> from local property tax alone <span class="xtag xC">C</span>. Your $1,198.67 covers about 18% of one student's local share <span class="xtag xC">C</span>.</p>
+
+<table>
+<tr><th>Wichita State University</th><th class="xn">Fall headcount, main campus</th><th>Source</th></tr>
+<tr><td>Fall 2009</td><td class="xn">14,823</td><td>Kansas Board of Regents</td></tr>
+<tr><td>Fall 2010</td><td class="xn">14,806</td><td>Kansas Board of Regents</td></tr>
+<tr><td>Fall 2012</td><td class="xn">14,898</td><td>Kansas Board of Regents</td></tr>
+<tr><td>Fall 2014</td><td class="xn">15,003</td><td>Kansas Board of Regents</td></tr>
+<tr><td>Fall 2016</td><td class="xn">14,474</td><td>Kansas Board of Regents</td></tr>
+<tr><td>Fall 2024</td><td class="xn">17,700</td><td>Kansas Board of Regents</td></tr>
+<tr><td>Fall 2025</td><td class="xn">18,458 (record)</td><td>WSU</td></tr>
+<tr><td>Fall 2026</td><td class="xn">18,003 <small>+ WSU Tech 6,637 = 24,640</small></td><td>WSU</td></tr>
+</table>
+<p class="xnote">WSU held near 14,500–15,100 students from 2009 to 2016, then grew about 27% to 2025 <span class="xtag xC">C</span>. Fall 2005–2008 headcounts not yet pulled <span class="xtag xQ">?</span>; WSU reported growth of 150–200 students a year from fall 2005 to 2009.</p>
+<p><b>Property tax per student:</b> the county's 1.5-mill WSU levy raises $13,188,711 (2027 budget). That is about <b>$733 per main-campus student</b>, or <b>$535</b> if WSU Tech students are counted, since the levy also helps fund the aviation training center <span class="xtag xC">C</span>. Your share is $33.60 a year.</p>
+
+<h3>3. When your money moves</h3>
+<p>You pay the Treasurer. The Treasurer then pays each taxing body on set dates. The 2026 property tax distribution dates were Jan 20, Mar 20, Jun 5, Sep 18 and Oct 30 <span class="xtag xV">V</span>. Your December payment would reach the county, city and school district on the next distribution date.</p>
+
+<h3>4. How to find out where the money goes, step by step</h3>
+<ol>
+<li><b>Start with your bill.</b> Each levy code (0201, 0518, 0609, 0752, 0809) names the body that set it.</li>
+<li><b>Read each body's adopted budget.</b> Kansas law requires every taxing body to publish a budget by fund with its tax rate. County: sedgwickcounty.org/finance (budget book, quarterly financial reports). City: wichita.gov budget pages. Schools: KSDE Data Central "USD Budget Summary," where K.S.A. 72-1167 requires the Budget at a Glance, salaries and mill rates by fund.</li>
+<li><b>Go to the summer hearings.</b> Each body holds a revenue-neutral-rate hearing and a budget hearing in August–September before setting next year's levy. This is the one time your comment changes the rate.</li>
+<li><b>Follow the money after it is spent.</b> Ask each body for its annual audit (ACFR) and check register. The county publishes quarterly financial reports.</li>
+<li><b>File an open-records request</b> under the Kansas Open Records Act (K.S.A. 45-215 et seq.) for anything not posted: contracts, payment-processor fees, the $1.00 fee rule, or the city's fund split.</li>
+<li><b>Ask the Treasurer for a payment breakdown.</b> Treasurer's Office, 316-660-9000; records requests through its "Request for Records Certification" page.</li>
+</ol>
+<div class="xrb"><div class="xr"><b>Red team:</b> Splitting your dollars by budget share is an estimate. Money is fungible inside a fund, so "$518.70 to the county General Fund" says where it lands, not what it buys.</div><div class="xb"><b>Blue team:</b> Each fund is legally restricted. Bond and capital outlay dollars cannot pay salaries, and General Fund dollars cannot exceed the adopted budget (K.S.A. 79-2934). The fund is the most precise trace available from public records.</div></div>
+
+<h3>Sources</h3>
+<ul class="xfiles">
+<li>Your statement and county tax site (PIN 00987650); county PDFs in <code>Artifacts/2026-49-12-05/Tax-Documents</code></li>
+<li><a href="https://www.sedgwick.gov/environment/changes/">Sedgwick County solid waste fee</a> · <a href="https://www.sedgwickcounty.org/media/73634/budget-summaries_aod.pdf">County 2027 budget summaries (fund levies)</a> · <a href="https://www.sedgwickcounty.org/media/73687/wsu_aod.pdf">WSU levy allocation</a></li>
+<li><a href="https://ksrevisor.gov/statutes/chapters/ch79/079_020_0004.html">K.S.A. 79-2004 (interest to county general fund)</a> · <a href="https://ksrevisor.gov/statutes/chapters/ch79/079_023_0003.html">K.S.A. 79-2303 ($15 publication fee)</a> · <a href="https://www.ksrevenue.gov/pdf/pvdint2027.pdf">KDOR property tax interest rates</a></li>
+<li><a href="https://sedgwickcounty.org/treasurer/frequently-asked-questions">Treasurer FAQ (distribution dates, specials, interest)</a> · <a href="https://www.sedgwickcounty.org/media/40247/18-0001-merchant-services.pdf">County merchant-services contract (card fees)</a></li>
+<li><a href="https://resources.finalsite.net/images/v1790082516/usd266com/ryenwlegdtengnfjiydp/BudgetCodes2026-27.pdf">Maize USD 266 2026–27 budget filing</a> · <a href="https://www.ksde.gov/docs/default-source/state-board/state-board-of-ed-materials-packet-for-july-14-and-15-202658e2d4d3-7971-4d2d-a3d2-39ad2864b82f.pdf?sfvrsn=8a818850_2">State Board packet, July 2026 (USD 266 bond request)</a> · <a href="https://datacentral.ksde.gov/budget.aspx">KSDE USD Budget Summary</a></li>
+<li><a href="https://www.audacy.com/knss/news/local/hearing-wichita-s-2027-budget">KNSS: Wichita 2027 budget</a></li>
+<li>Students: <a href="https://ballotpedia.org/Maize_Unified_School_District_266,_Kansas">Ballotpedia USD 266 enrollment</a> · <a href="https://data.standardeducation.com/kansas/sedgwick-county/maize-usd-266/">NCES district data (2023–24)</a> · <a href="https://kansasopengov.org/district-snapshot/maize-266/">KansasOpenGov Maize snapshot</a> · <a href="https://www.kansasregents.gov/resources/PDF/Data/3.1_Enrollment_Headcount_by_Institution_Fall_2009_2014.pdf">KBOR headcount 2009–2014</a> · <a href="https://kansasregents.gov/resources/Complete_Section_III_Tables_Univ_2017.pdf">KBOR 2011–2016</a> · <a href="https://wsutech.edu/news/enrollment-surges-to-historic-high-at-wichita-state-and-wsu-tech-with-more-than-25000-students/">Fall 2024–2025</a> · <a href="https://news.wichita.edu/2026/09/30/wichita-state-announces-largest-freshman-class-in-its-131-year-history/">Fall 2026</a></li>
+</ul>
+</div></template>
+<template id="src-pt_ballot"><div class="ptx" id="t-ballot">
+<h2>My ballot: what you will vote on next</h2>
+<p class="xnote">Built from the sample address's districts and today's officeholders. Kansas shows each voter's actual sample ballot on <a href="https://myvoteinfo.voteks.org/voterview">VoterView</a> about a month before each election; check it then, because candidates are not known until filing closes <span class="xtag xQ">?</span>. Claude did not enter your personal details into VoterView.</p>
+<div class="xcard"><h3 style="margin-top:0">Mar 2, 2027 · Maize USD 266 bond election (mail ballot)</h3><p class="xnote">Pending: the board approved the plan June 8, 2026; the State Board of Education must approve before it reaches voters <span class="xtag xQ">?</span></p><table><tr><th>Office on your ballot</th><th>Holds it now</th><th>Term ends</th><th>Sets your property tax?</th></tr><tr><td>USD 266 bond question (yes / no)</td><td>Maize Board of Education</td><td>—</td><td>Yes: a passed bond adds to the 17.394-mill bond levy until paid</td></tr></table><p class="xnote">Before voting, ask the district for the cost per $100,000 of home value and how many years the bonds run.</p></div><div class="xcard"><h3 style="margin-top:0">Aug 3, 2027 (primary, only if needed) · Nov 2, 2027 · City and school general election</h3><p class="xnote">Dates follow the Kansas rule for odd-year local elections (first Tuesday in August; Tuesday after the first Monday in November) <span class="xtag xC">C</span>. Filing deadline is in early June; confirm with the Election Office.</p><table><tr><th>Office on your ballot</th><th>Holds it now</th><th>Term ends</th><th>Sets your property tax?</th></tr><tr><td>Mayor of Wichita</td><td>Lily Wu</td><td>Jan 10, 2028</td><td>Yes: 1 of 7 votes on the city levy (32.208 mills)</td></tr><tr><td>Wichita City Council, District 5</td><td>J.V. Johnston</td><td>Jan 2028 <span class="xtag xC">C</span></td><td>Yes</td></tr><tr><td>USD 266 board, Position 1 (District 1)</td><td>Andrew Johnson</td><td>Jan 2028 <span class="xtag xQ">?</span></td><td>Yes</td></tr><tr><td>USD 266 board, Position 7 (at large)</td><td>Troy Palmer</td><td>Jan 2028 <span class="xtag xC">C</span></td><td>Yes</td></tr><tr><td>USD 266 board, Positions 2 and 3</td><td>Todd Dumler; Michael Russell</td><td>Jan 2028 <span class="xtag xQ">?</span></td><td>Yes, if elected district-wide <span class="xtag xQ">?</span></td></tr></table></div><div class="xcard"><h3 style="margin-top:0">Aug 1, 2028 (primary) · Nov 7, 2028 · Presidential general election</h3><p class="xnote">Kansas even-year dates (first Tuesday in August; Tuesday after the first Monday in November) <span class="xtag xC">C</span>.</p><table><tr><th>Office on your ballot</th><th>Holds it now</th><th>Term ends</th><th>Sets your property tax?</th></tr><tr><td>President</td><td>Donald J. Trump (cannot run again)</td><td>Jan 20, 2029</td><td>No</td></tr><tr><td>U.S. Senator</td><td>Jerry Moran</td><td>Jan 3, 2029</td><td>No</td></tr><tr><td>U.S. Representative, KS-4</td><td>Ron Estes</td><td>Jan 3, 2029</td><td>No</td></tr><tr><td>Kansas Senate, District 27</td><td>Joe Claeys</td><td>Jan 8, 2029</td><td>Yes: statewide levies and the 20-mill school levy</td></tr><tr><td>Kansas House, District 94</td><td>Leo Delperdang</td><td>Jan 8, 2029</td><td>Yes</td></tr><tr><td>State Board of Education, District 10</td><td>Debby Potter</td><td>Jan 2029</td><td>Indirect: approves bond plans</td></tr><tr><td>County Commission, District 3</td><td>Stephanie Wise</td><td>Jan 8, 2029</td><td>Yes: county levy (26.755 mills)</td></tr><tr><td>County Clerk; County Treasurer</td><td>Kelly Arnold; Brandi Baily</td><td>Jan 2029</td><td>Clerk computes levies; Treasurer collects</td></tr><tr><td>Other county offices (Sheriff, Register of Deeds, District Attorney) and judge retention</td><td>—</td><td><span class="xtag xQ">?</span></td><td>No</td></tr></table></div><div class="xcard"><h3 style="margin-top:0">Aug 6, 2030 (primary) · Nov 5, 2030 · Governor and legislature</h3><p class="xnote"><span class="xtag xC">C</span></p><table><tr><th>Office on your ballot</th><th>Holds it now</th><th>Term ends</th><th>Sets your property tax?</th></tr><tr><td>Governor</td><td>Cindy Holscher (from Jan 11, 2027)</td><td>Jan 2031 <span class="xtag xC">C</span></td><td>Signs or vetoes tax laws</td></tr><tr><td>Kansas House, District 94</td><td>winner of 2028</td><td>Jan 2031</td><td>Yes</td></tr></table></div><h3>Past results that touched your ballot</h3>
+<table><tr><th>Election</th><th>Race</th><th>Result</th></tr>
+<tr><td>Nov 3, 2026</td><td>Governor</td><td>Cindy Holscher (D) elected; Laura Kelly term-limited <span class="xtag xV">V</span></td></tr>
+<tr><td>Nov 3, 2026</td><td>U.S. Senate</td><td>Adam Hamilton (D) defeated Roger Marshall (R) <span class="xtag xV">V</span></td></tr>
+<tr><td>Nov 3, 2026</td><td>U.S. House KS-4</td><td>Ron Estes (R) re-elected <span class="xtag xV">V</span></td></tr>
+<tr><td>Nov 3, 2026</td><td>Kansas House 94</td><td>Leo Delperdang (R) re-elected without an opponent <span class="xtag xV">V</span></td></tr>
+<tr><td>Nov 4, 2025</td><td>USD 266 Position 4</td><td>Kerry Fellows vs. Jennifer Auge; Fellows took office Jan 12, 2026 <span class="xtag xV">V</span></td></tr>
+<tr><td>Nov 5, 2024</td><td>County Clerk; Treasurer</td><td>Kelly Arnold and Brandi Baily re-elected, each about 99% (unopposed) <span class="xtag xV">V</span></td></tr>
+</table>
+<div class="xcard xwarn"><b>Precinct-level vote counts are not pulled yet</b> <span class="xtag xQ">?</span>. The county posts results by contest; precinct-level counts need the county's precinct report or an open-records request. Official results: <a href="https://www.sedgwickcounty.org/media/73990/election-summary-official-results.pdf">2026 primary</a> · <a href="https://sedgwickcounty.org/media/67739/2024-general-official-results.pdf">2024 general</a>.</div>
+<div class="xrb"><div class="xr"><b>Red team.</b> Low-turnout odd-year and mail bond elections are where property tax is decided, and most homeowners skip them.</div><div class="xb"><b>Blue team.</b> Every levy-setting seat on your bill (Wise, Johnston, Wu, the USD 266 board) is on a ballot by Nov 2028; letters before budget hearings in Aug–Sep reach them first.</div></div></div></template>
+<template id="src-pt_map"><div class="ptx" id="t-map">
+<h2>Political map: your districts, real boundaries</h2>
+<p class="xnote">Boundaries downloaded Nov 30, 2026 from the Sedgwick County GIS election layers (Op_Election_Dynamic_SP: precincts, County Commission, Kansas House, Kansas Senate, State Board of Education, City Council, school board member districts) and the county schools layer (USD boundaries) <span class="xtag xV">V</span>. Drawn offline as simplified outlines (accurate to roughly 20–200 m), so they work without the internet <span class="xtag xC">C</span>. Sample page: no house is marked, because the sample address is made up.</p>
+<div class="xmpg"><figure class="xmp"><figcaption><b>County Commission District 3</b><br><span>Stephanie Wise · term to Jan 8, 2029 · numbers are the 5 districts</span></figcaption><svg viewBox="0 0 300 300" width="100%" role="img" aria-label="County Commission District 3" style="background:#fff;border:1px solid var(--line);border-radius:8px"><path d="M283.5 82.0 L283.8 161.0 L280.0 161.0 L279.6 157.4 L278.1 157.5 L278.1 161.0 L276.3 161.0 L276.2 157.4 L270.7 158.3 L266.1 157.2 L265.0 153.5 L261.2 153.6 L259.5 157.2 L246.3 157.3 L246.4 161.1 L242.6 161.1 L242.6 157.4 L235.3 157.4 L235.4 161.1 L228.8 161.1 L227.9 164.9 L224.1 164.9 L224.1 168.7 L221.8 168.7 L221.6 172.4 L213.4 172.5 L213.4 168.8 L215.6 168.7 L214.0 165.0 L204.8 164.9 L205.9 154.1 L224.1 153.7 L224.1 146.1 L227.0 146.1 L227.5 142.3 L231.6 142.3 L231.4 104.7 L228.8 105.2 L225.9 110.2 L226.2 112.1 L224.1 112.1 L223.9 89.6 L225.8 89.6 L224.5 87.8 L225.8 85.8 L223.9 85.3 L223.9 82.1 L239.1 82.1 L238.7 37.0 L283.9 36.8 L283.5 82.0ZM198.0 150.9 L205.5 152.5 L206.3 157.5 L204.8 164.9 L214.0 165.0 L215.6 168.7 L213.4 168.8 L213.4 172.5 L204.6 171.6 L212.5 178.8 L212.4 184.9 L215.7 185.1 L220.3 182.0 L223.9 184.0 L224.1 187.0 L220.3 194.3 L222.7 203.0 L221.9 209.7 L228.9 214.3 L230.3 224.0 L233.6 227.9 L233.1 239.5 L231.6 243.7 L232.9 245.0 L236.7 244.8 L240.3 249.5 L239.6 262.5 L106.0 262.7 L105.8 217.7 L150.2 217.4 L149.8 165.1 L158.4 164.6 L164.8 161.9 L164.7 157.2 L180.8 156.9 L179.6 155.0 L187.1 154.9 L187.1 149.3 L194.8 149.3 L198.0 150.9ZM149.3 37.0 L149.8 120.1 L157.0 118.1 L157.1 125.8 L149.7 123.8 L149.7 127.6 L192.9 127.2 L188.2 133.3 L190.7 135.9 L190.7 142.1 L192.6 142.1 L192.6 149.3 L187.1 149.3 L187.1 154.9 L179.6 155.0 L180.8 156.9 L164.7 157.2 L164.8 161.9 L158.4 164.6 L149.8 165.1 L150.2 217.4 L105.8 217.7 L106.0 262.7 L16.2 263.2 L16.1 129.3 L60.7 128.5 L59.4 36.9 L149.3 37.0ZM226.4 82.1 L223.9 82.1 L223.9 85.3 L225.8 85.8 L224.5 87.8 L225.8 89.6 L223.9 89.6 L224.1 112.1 L226.2 112.1 L225.9 110.2 L228.8 105.2 L231.4 104.7 L231.6 142.3 L227.5 142.3 L227.0 146.1 L224.1 146.1 L224.1 153.7 L205.9 154.1 L204.1 151.5 L192.6 149.3 L192.6 142.1 L190.7 142.1 L190.7 135.9 L188.2 133.3 L192.9 127.2 L149.7 127.6 L149.7 123.8 L157.1 125.8 L157.0 118.1 L149.8 120.1 L149.3 37.0 L238.7 37.0 L239.1 82.1 L226.4 82.1ZM265.0 154.1 L266.1 157.2 L270.7 158.3 L276.2 157.4 L276.3 161.0 L278.1 161.0 L278.1 157.5 L279.6 157.4 L280.0 161.0 L283.8 161.0 L283.6 262.5 L239.6 262.5 L240.3 249.5 L236.7 244.8 L232.9 245.0 L231.6 243.7 L233.1 239.5 L233.6 227.9 L230.3 224.0 L228.9 214.3 L221.9 209.7 L222.7 203.0 L220.3 194.3 L224.1 187.0 L223.9 184.0 L220.1 182.1 L212.8 185.3 L211.9 183.5 L212.5 178.7 L204.6 171.6 L221.6 172.4 L221.8 168.7 L224.1 168.7 L224.1 164.9 L227.9 164.9 L228.8 161.1 L235.4 161.1 L235.3 157.4 L242.6 157.4 L242.6 161.1 L246.4 161.1 L246.3 157.3 L259.5 157.2 L261.2 153.6 L265.0 154.1Z" fill="none" stroke="#9aa0a6" stroke-width="1" fill-rule="evenodd"/><path d="M149.3 37.0 L149.8 120.1 L157.0 118.1 L157.1 125.8 L149.7 123.8 L149.7 127.6 L192.9 127.2 L188.2 133.3 L190.7 135.9 L190.7 142.1 L192.6 142.1 L192.6 149.3 L187.1 149.3 L187.1 154.9 L179.6 155.0 L180.8 156.9 L164.7 157.2 L164.8 161.9 L158.4 164.6 L149.8 165.1 L150.2 217.4 L105.8 217.7 L106.0 262.7 L16.2 263.2 L16.1 129.3 L60.7 128.5 L59.4 36.9 L149.3 37.0Z" fill="#2A62B0" fill-opacity=".28" stroke="#173F7A" stroke-width="2" fill-rule="evenodd"/><path d="" fill="none" stroke="#9aa0a6" stroke-width="1" fill-rule="evenodd"/><text x="241" y="136" font-size="12" text-anchor="middle" fill="#173F7A" font-weight="bold">1</text><text x="202" y="190" font-size="12" text-anchor="middle" fill="#173F7A" font-weight="bold">2</text><text x="146" y="144" font-size="12" text-anchor="middle" fill="#173F7A" font-weight="bold">3</text><text x="206" y="114" font-size="12" text-anchor="middle" fill="#173F7A" font-weight="bold">4</text><text x="242" y="184" font-size="12" text-anchor="middle" fill="#173F7A" font-weight="bold">5</text></svg></figure><figure class="xmp"><figcaption><b>Kansas Senate District 27</b><br><span>Joe Claeys · term to Jan 8, 2029 · shown inside the county outline</span></figcaption><svg viewBox="0 0 300 300" width="100%" role="img" aria-label="Kansas Senate District 27" style="background:#fff;border:1px solid var(--line);border-radius:8px"><path d="M283.5 82.0 L283.8 161.0 L280.0 161.0 L279.6 157.4 L278.1 157.5 L278.1 161.0 L276.3 161.0 L276.2 157.4 L270.7 158.3 L266.1 157.2 L265.0 153.5 L261.2 153.6 L259.5 157.2 L246.3 157.3 L246.4 161.1 L242.6 161.1 L242.6 157.4 L235.3 157.4 L235.4 161.1 L228.8 161.1 L227.9 164.9 L224.1 164.9 L224.1 168.7 L221.8 168.7 L221.6 172.4 L213.4 172.5 L213.4 168.8 L215.6 168.7 L214.0 165.0 L204.8 164.9 L205.9 154.1 L224.1 153.7 L224.1 146.1 L227.0 146.1 L227.5 142.3 L231.6 142.3 L231.4 104.7 L228.8 105.2 L225.9 110.2 L226.2 112.1 L224.1 112.1 L223.9 89.6 L225.8 89.6 L224.5 87.8 L225.8 85.8 L223.9 85.3 L223.9 82.1 L239.1 82.1 L238.7 37.0 L283.9 36.8 L283.5 82.0ZM198.0 150.9 L205.5 152.5 L206.3 157.5 L204.8 164.9 L214.0 165.0 L215.6 168.7 L213.4 168.8 L213.4 172.5 L204.6 171.6 L212.5 178.8 L212.4 184.9 L215.7 185.1 L220.3 182.0 L223.9 184.0 L224.1 187.0 L220.3 194.3 L222.7 203.0 L221.9 209.7 L228.9 214.3 L230.3 224.0 L233.6 227.9 L233.1 239.5 L231.6 243.7 L232.9 245.0 L236.7 244.8 L240.3 249.5 L239.6 262.5 L106.0 262.7 L105.8 217.7 L150.2 217.4 L149.8 165.1 L158.4 164.6 L164.8 161.9 L164.7 157.2 L180.8 156.9 L179.6 155.0 L187.1 154.9 L187.1 149.3 L194.8 149.3 L198.0 150.9ZM149.3 37.0 L149.8 120.1 L157.0 118.1 L157.1 125.8 L149.7 123.8 L149.7 127.6 L192.9 127.2 L188.2 133.3 L190.7 135.9 L190.7 142.1 L192.6 142.1 L192.6 149.3 L187.1 149.3 L187.1 154.9 L179.6 155.0 L180.8 156.9 L164.7 157.2 L164.8 161.9 L158.4 164.6 L149.8 165.1 L150.2 217.4 L105.8 217.7 L106.0 262.7 L16.2 263.2 L16.1 129.3 L60.7 128.5 L59.4 36.9 L149.3 37.0ZM226.4 82.1 L223.9 82.1 L223.9 85.3 L225.8 85.8 L224.5 87.8 L225.8 89.6 L223.9 89.6 L224.1 112.1 L226.2 112.1 L225.9 110.2 L228.8 105.2 L231.4 104.7 L231.6 142.3 L227.5 142.3 L227.0 146.1 L224.1 146.1 L224.1 153.7 L205.9 154.1 L204.1 151.5 L192.6 149.3 L192.6 142.1 L190.7 142.1 L190.7 135.9 L188.2 133.3 L192.9 127.2 L149.7 127.6 L149.7 123.8 L157.1 125.8 L157.0 118.1 L149.8 120.1 L149.3 37.0 L238.7 37.0 L239.1 82.1 L226.4 82.1ZM265.0 154.1 L266.1 157.2 L270.7 158.3 L276.2 157.4 L276.3 161.0 L278.1 161.0 L278.1 157.5 L279.6 157.4 L280.0 161.0 L283.8 161.0 L283.6 262.5 L239.6 262.5 L240.3 249.5 L236.7 244.8 L232.9 245.0 L231.6 243.7 L233.1 239.5 L233.6 227.9 L230.3 224.0 L228.9 214.3 L221.9 209.7 L222.7 203.0 L220.3 194.3 L224.1 187.0 L223.9 184.0 L220.1 182.1 L212.8 185.3 L211.9 183.5 L212.5 178.7 L204.6 171.6 L221.6 172.4 L221.8 168.7 L224.1 168.7 L224.1 164.9 L227.9 164.9 L228.8 161.1 L235.4 161.1 L235.3 157.4 L242.6 157.4 L242.6 161.1 L246.4 161.1 L246.3 157.3 L259.5 157.2 L261.2 153.6 L265.0 154.1Z" fill="none" stroke="#9aa0a6" stroke-width="1" fill-rule="evenodd"/><path d="M171.8 82.1 L171.8 89.8 L174.0 91.4 L176.3 99.1 L184.5 102.8 L186.2 104.9 L186.9 108.3 L179.4 108.4 L179.3 104.6 L171.9 104.6 L171.9 97.0 L164.4 97.0 L164.5 116.0 L175.7 115.9 L175.8 119.7 L177.6 119.7 L177.6 121.5 L179.4 121.1 L179.5 134.9 L182.8 139.0 L180.3 142.0 L187.0 142.1 L187.1 154.9 L179.6 155.0 L180.8 156.9 L149.8 157.5 L149.8 150.0 L146.2 150.1 L146.1 146.3 L142.4 146.4 L142.4 142.6 L148.0 142.3 L146.7 140.4 L147.3 139.6 L146.1 139.6 L146.8 133.7 L146.0 131.3 L149.7 131.3 L149.7 129.6 L148.3 129.8 L147.8 127.7 L149.8 127.6 L149.3 82.0 L171.8 82.1Z" fill="#2A62B0" fill-opacity=".28" stroke="#173F7A" stroke-width="2" fill-rule="evenodd"/></svg></figure><figure class="xmp"><figcaption><b>State Board of Education District 10</b><br><span>Debby Potter · term to Jan 2029 · Sedgwick County part only</span></figcaption><svg viewBox="0 0 300 300" width="100%" role="img" aria-label="State Board of Education District 10" style="background:#fff;border:1px solid var(--line);border-radius:8px"><path d="M283.5 82.0 L283.8 161.0 L280.0 161.0 L279.6 157.4 L278.1 157.5 L278.1 161.0 L276.3 161.0 L276.2 157.4 L270.7 158.3 L266.1 157.2 L265.0 153.5 L261.2 153.6 L259.5 157.2 L246.3 157.3 L246.4 161.1 L242.6 161.1 L242.6 157.4 L235.3 157.4 L235.4 161.1 L228.8 161.1 L227.9 164.9 L224.1 164.9 L224.1 168.7 L221.8 168.7 L221.6 172.4 L213.4 172.5 L213.4 168.8 L215.6 168.7 L214.0 165.0 L204.8 164.9 L205.9 154.1 L224.1 153.7 L224.1 146.1 L227.0 146.1 L227.5 142.3 L231.6 142.3 L231.4 104.7 L228.8 105.2 L225.9 110.2 L226.2 112.1 L224.1 112.1 L223.9 89.6 L225.8 89.6 L224.5 87.8 L225.8 85.8 L223.9 85.3 L223.9 82.1 L239.1 82.1 L238.7 37.0 L283.9 36.8 L283.5 82.0ZM198.0 150.9 L205.5 152.5 L206.3 157.5 L204.8 164.9 L214.0 165.0 L215.6 168.7 L213.4 168.8 L213.4 172.5 L204.6 171.6 L212.5 178.8 L212.4 184.9 L215.7 185.1 L220.3 182.0 L223.9 184.0 L224.1 187.0 L220.3 194.3 L222.7 203.0 L221.9 209.7 L228.9 214.3 L230.3 224.0 L233.6 227.9 L233.1 239.5 L231.6 243.7 L232.9 245.0 L236.7 244.8 L240.3 249.5 L239.6 262.5 L106.0 262.7 L105.8 217.7 L150.2 217.4 L149.8 165.1 L158.4 164.6 L164.8 161.9 L164.7 157.2 L180.8 156.9 L179.6 155.0 L187.1 154.9 L187.1 149.3 L194.8 149.3 L198.0 150.9ZM149.3 37.0 L149.8 120.1 L157.0 118.1 L157.1 125.8 L149.7 123.8 L149.7 127.6 L192.9 127.2 L188.2 133.3 L190.7 135.9 L190.7 142.1 L192.6 142.1 L192.6 149.3 L187.1 149.3 L187.1 154.9 L179.6 155.0 L180.8 156.9 L164.7 157.2 L164.8 161.9 L158.4 164.6 L149.8 165.1 L150.2 217.4 L105.8 217.7 L106.0 262.7 L16.2 263.2 L16.1 129.3 L60.7 128.5 L59.4 36.9 L149.3 37.0ZM226.4 82.1 L223.9 82.1 L223.9 85.3 L225.8 85.8 L224.5 87.8 L225.8 89.6 L223.9 89.6 L224.1 112.1 L226.2 112.1 L225.9 110.2 L228.8 105.2 L231.4 104.7 L231.6 142.3 L227.5 142.3 L227.0 146.1 L224.1 146.1 L224.1 153.7 L205.9 154.1 L204.1 151.5 L192.6 149.3 L192.6 142.1 L190.7 142.1 L190.7 135.9 L188.2 133.3 L192.9 127.2 L149.7 127.6 L149.7 123.8 L157.1 125.8 L157.0 118.1 L149.8 120.1 L149.3 37.0 L238.7 37.0 L239.1 82.1 L226.4 82.1ZM265.0 154.1 L266.1 157.2 L270.7 158.3 L276.2 157.4 L276.3 161.0 L278.1 161.0 L278.1 157.5 L279.6 157.4 L280.0 161.0 L283.8 161.0 L283.6 262.5 L239.6 262.5 L240.3 249.5 L236.7 244.8 L232.9 245.0 L231.6 243.7 L233.1 239.5 L233.6 227.9 L230.3 224.0 L228.9 214.3 L221.9 209.7 L222.7 203.0 L220.3 194.3 L224.1 187.0 L223.9 184.0 L220.1 182.1 L212.8 185.3 L211.9 183.5 L212.5 178.7 L204.6 171.6 L221.6 172.4 L221.8 168.7 L224.1 168.7 L224.1 164.9 L227.9 164.9 L228.8 161.1 L235.4 161.1 L235.3 157.4 L242.6 157.4 L242.6 161.1 L246.4 161.1 L246.3 157.3 L259.5 157.2 L261.2 153.6 L265.0 154.1Z" fill="none" stroke="#9aa0a6" stroke-width="1" fill-rule="evenodd"/><path d="M171.8 82.1 L176.3 99.1 L186.9 108.4 L164.4 97.0 L164.4 116.1 L175.8 116.1 L180.3 142.0 L186.9 142.0 L187.3 154.9 L194.6 154.9 L194.6 171.9 L181.2 175.5 L182.8 189.5 L196.7 194.1 L200.0 209.1 L213.0 209.1 L213.0 224.1 L195.1 224.1 L195.5 261.8 L16.1 263.3 L16.1 129.1 L60.6 128.5 L60.2 82.1 L171.8 82.1ZM283.7 104.3 L283.7 157.5 L270.6 157.5 L264.1 142.0 L239.2 142.5 L239.2 123.4 L224.1 123.9 L231.4 100.7 L238.8 104.8 L238.8 37.1 L284.1 36.6 L283.7 104.3Z" fill="#2A62B0" fill-opacity=".28" stroke="#173F7A" stroke-width="2" fill-rule="evenodd"/></svg></figure><figure class="xmp"><figcaption><b>Kansas House District 94</b><br><span>Leo Delperdang · new term to Jan 8, 2029 · dashed = USD 266</span></figcaption><svg viewBox="0 0 300 300" width="100%" role="img" aria-label="Kansas House District 94" style="background:#fff;border:1px solid var(--line);border-radius:8px"><path d="M93.3 39.6 L105.4 43.6 L124.9 36.2 L135.0 35.8 L145.3 43.6 L149.1 52.2 L157.5 60.7 L171.3 65.7 L180.5 61.4 L190.2 63.9 L197.6 86.6 L223.0 99.7 L233.9 123.2 L238.4 152.1 L236.3 169.6 L217.5 192.3 L146.1 193.1 L146.1 203.1 L125.4 202.6 L126.4 213.6 L86.3 214.4 L86.2 194.2 L106.1 193.9 L106.1 173.9 L126.0 173.4 L126.0 163.4 L106.0 163.8 L105.7 143.6 L115.7 143.3 L115.9 133.2 L105.9 133.5 L105.8 138.6 L95.7 138.7 L93.9 143.7 L95.9 129.3 L108.2 127.1 L105.9 127.1 L106.0 123.7 L95.9 124.0 L95.7 113.8 L85.6 114.0 L85.5 103.8 L95.5 103.7 L94.9 83.4 L105.0 83.1 L104.7 73.1 L94.7 73.2 L94.5 63.1 L84.5 63.4 L84.4 16.1 L90.6 18.9 L88.8 29.7 L93.3 39.6Z" fill="none" stroke="#7A4508" stroke-width="1.5" stroke-dasharray="4 3" fill-rule="evenodd"/><path d="M125.6 179.8 L126.1 183.5 L146.1 183.1 L146.6 263.6 L141.8 263.8 L141.9 283.7 L126.0 283.9 L126.3 223.7 L66.5 224.4 L66.0 164.5 L126.0 163.4 L125.6 179.8Z" fill="#2A62B0" fill-opacity=".28" stroke="#173F7A" stroke-width="2" fill-rule="evenodd"/></svg></figure><figure class="xmp"><figcaption><b>Wichita City Council District 5</b><br><span>J.V. Johnston · term to Jan 2028 · dashed = USD 266</span></figcaption><svg viewBox="0 0 300 300" width="100%" role="img" aria-label="Wichita City Council District 5" style="background:#fff;border:1px solid var(--line);border-radius:8px"><path d="M93.3 39.6 L105.4 43.6 L124.9 36.2 L135.0 35.8 L145.3 43.6 L149.1 52.2 L157.5 60.7 L171.3 65.7 L180.5 61.4 L190.2 63.9 L197.6 86.6 L223.0 99.7 L233.9 123.2 L238.4 152.1 L236.3 169.6 L217.5 192.3 L146.1 193.1 L146.1 203.1 L125.4 202.6 L126.4 213.6 L86.3 214.4 L86.2 194.2 L106.1 193.9 L106.1 173.9 L126.0 173.4 L126.0 163.4 L106.0 163.8 L105.7 143.6 L115.7 143.3 L115.9 133.2 L105.9 133.5 L105.8 138.6 L95.7 138.7 L93.9 143.7 L95.9 129.3 L108.2 127.1 L105.9 127.1 L106.0 123.7 L95.9 124.0 L95.7 113.8 L85.6 114.0 L85.5 103.8 L95.5 103.7 L94.9 83.4 L105.0 83.1 L104.7 73.1 L94.7 73.2 L94.5 63.1 L84.5 63.4 L84.4 16.1 L90.6 18.9 L88.8 29.7 L93.3 39.6Z" fill="none" stroke="#7A4508" stroke-width="1.5" stroke-dasharray="4 3" fill-rule="evenodd"/><path d="M66.4 241.1 L61.6 241.1 L61.6 234.4 L66.4 234.4 L66.4 241.1ZM81.6 234.3 L83.2 244.2 L66.5 244.7 L66.8 234.4 L81.6 234.3ZM76.8 194.4 L76.2 187.7 L79.2 185.0 L86.0 184.5 L86.1 188.5 L81.2 189.4 L81.2 194.4 L76.8 194.4ZM227.7 162.0 L226.5 159.3 L228.0 157.9 L232.6 157.9 L231.3 162.0 L227.7 162.0ZM115.9 133.2 L115.7 143.3 L106.6 143.5 L106.0 133.5 L115.9 133.2ZM206.3 136.9 L206.3 134.1 L216.1 132.6 L216.1 136.8 L206.3 136.9ZM196.1 132.9 L196.2 142.1 L201.1 142.1 L201.1 146.9 L206.0 145.8 L206.3 162.1 L186.3 162.2 L186.7 202.2 L209.4 202.3 L205.1 209.7 L205.1 233.2 L209.8 242.3 L103.5 244.4 L103.5 242.6 L106.5 242.6 L106.4 239.3 L96.6 239.3 L96.5 224.4 L104.8 224.3 L96.5 224.1 L96.4 214.3 L101.4 214.1 L101.3 204.2 L91.8 204.4 L90.9 201.0 L93.5 194.2 L86.2 194.2 L86.5 184.4 L96.1 184.4 L96.2 189.1 L98.8 189.1 L97.0 184.2 L100.0 184.2 L98.8 178.9 L106.3 178.9 L106.3 183.7 L107.9 183.5 L108.0 185.7 L106.4 193.9 L116.8 193.8 L116.2 183.9 L117.9 183.4 L118.0 179.9 L115.9 173.5 L125.8 173.4 L125.8 168.9 L122.2 169.5 L120.8 163.6 L126.3 163.5 L126.3 153.2 L136.0 153.1 L136.0 158.1 L145.9 158.6 L145.5 142.9 L135.9 142.8 L135.7 137.9 L145.5 137.8 L145.9 142.5 L166.9 142.2 L166.0 132.3 L196.1 132.9ZM105.9 184.2 L101.2 184.4 L101.2 189.1 L105.9 188.9 L105.9 184.2Z" fill="#2A62B0" fill-opacity=".28" stroke="#173F7A" stroke-width="2" fill-rule="evenodd"/></svg></figure><figure class="xmp"><figcaption><b>Maize USD 266, member District 1</b><br><span>District outline dashed; member District 1 shaded</span></figcaption><svg viewBox="0 0 300 300" width="100%" role="img" aria-label="Maize USD 266, member District 1" style="background:#fff;border:1px solid var(--line);border-radius:8px"><path d="M93.3 39.6 L105.4 43.6 L124.9 36.2 L135.0 35.8 L145.3 43.6 L149.1 52.2 L157.5 60.7 L171.3 65.7 L180.5 61.4 L190.2 63.9 L197.6 86.6 L223.0 99.7 L233.9 123.2 L238.4 152.1 L236.3 169.6 L217.5 192.3 L146.1 193.1 L146.1 203.1 L125.4 202.6 L126.4 213.6 L86.3 214.4 L86.2 194.2 L106.1 193.9 L106.1 173.9 L126.0 173.4 L126.0 163.4 L106.0 163.8 L105.7 143.6 L115.7 143.3 L115.9 133.2 L105.9 133.5 L105.8 138.6 L95.7 138.7 L93.9 143.7 L95.9 129.3 L108.2 127.1 L105.9 127.1 L106.0 123.7 L95.9 124.0 L95.7 113.8 L85.6 114.0 L85.5 103.8 L95.5 103.7 L94.9 83.4 L105.0 83.1 L104.7 73.1 L94.7 73.2 L94.5 63.1 L84.5 63.4 L84.4 16.1 L90.6 18.9 L88.8 29.7 L93.3 39.6Z" fill="none" stroke="#7A4508" stroke-width="1.5" stroke-dasharray="4 3" fill-rule="evenodd"/><path d="M186.3 183.5 L186.4 192.4 L185.6 192.7 L167.2 192.0 L166.0 192.0 L165.9 192.7 L146.1 193.1 L146.1 203.1 L125.4 202.6 L126.4 213.6 L86.3 214.4 L86.2 194.2 L106.3 193.9 L106.1 183.9 L186.3 182.4 L186.3 183.5Z" fill="#2A62B0" fill-opacity=".28" stroke="#173F7A" stroke-width="2" fill-rule="evenodd"/></svg></figure></div>
+<div class="xcard"><b>Districts that cover the whole county (not drawn):</b> U.S. House Kansas 4th District (Ron Estes); U.S. Senate (Jerry Moran; Adam Hamilton from Jan 3, 2027); Governor (Cindy Holscher from Jan 11, 2027); County-wide offices (Clerk Kelly Arnold, Treasurer Brandi Baily) <span class="xtag xV">V</span>. Mayor of Wichita (Lily Wu) covers the whole city.</div>
+<p class="xnote">Source: <a href="https://gismaps.sedgwickcounty.org/arcgis/rest/services/Map/Op_Election_Dynamic_SP/MapServer">Sedgwick County election GIS layers</a> · <a href="https://gismaps.sedgwickcounty.org/arcgis/rest/services/Map/Op_Schools_Dynamic_SP/MapServer">county schools layer</a>. Boundaries change after each redistricting; check again after the 2030 census.</p></div></template>
+<template id="src-pt_budget"><div class="ptx" id="t-budgets">
+<h2>Taxing-district budgets</h2>
+<p class="xnote">Context, not your money. These are the totals each body budgeted for your tax district.</p>
+<table>
+<tr><th>Authority</th><th class="xn">2025 budget</th><th class="xn">2026 budget</th><th class="xn">Change</th></tr>
+<tr><td>Sedgwick County</td><td class="xn">$208,049,217</td><td class="xn">$217,672,597</td><td class="xn xchg-up">▲ +4.6%</td></tr>
+<tr><td>City of Wichita</td><td class="xn">$175,601,325</td><td class="xn">$188,757,769</td><td class="xn xchg-up">▲ +7.4%</td></tr>
+<tr><td>USD 266 Bond</td><td class="xn">$13,824,530</td><td class="xn">$14,867,914</td><td class="xn xchg-up">▲ +7.5%</td></tr>
+<tr><td>USD 266 (general)</td><td class="xn">$11,569,782</td><td class="xn">$12,497,805</td><td class="xn xchg-up">▲ +8.0%</td></tr>
+<tr><td>USD 266 SC</td><td class="xn">$6,452,028</td><td class="xn">$6,939,163</td><td class="xn xchg-up">▲ +7.5%</td></tr>
+<tr><td>USD 266 SG</td><td class="xn">$13,508,781</td><td class="xn">$14,516,767</td><td class="xn xchg-up">▲ +7.4%</td></tr>
+<tr><td>USD 266 Rec Comm</td><td class="xn">$801,335</td><td class="xn">$861,916</td><td class="xn xchg-up">▲ +7.5%</td></tr>
+<tr><td>State</td><td class="xn">$11,319,985</td><td class="xn">$0</td><td class="xn xchg-dn">▼ −100%</td></tr>
+<tr class="xtot"><td>Tax district total</td><td class="xn">$441,126,983</td><td class="xn">$456,113,931</td><td class="xn xchg-up">▲ +3.3%</td></tr>
+</table>
+<div class="xcard">Without the state line, local budgets rose about $26.3 million (6.1%) <span class="xtag xC">C</span>. If assessed values rise next year and mill rates hold, your bill climbs back with these budgets.</div>
+
+<h3>Staffing: students per teacher, and per teacher plus aide</h3>
+<p class="xnote">Federal Common Core of Data (NCES), Maize USD 266, 2024–25 school year (latest staffing data) <span class="xtag xV">V</span>.</p>
+<table><tr><th>Measure</th><th class="xn">Count (FTE)</th><th class="xn">Students per</th></tr>
+<tr><td>Students</td><td class="xn">8,067</td><td class="xn">—</td></tr>
+<tr><td>Classroom teachers</td><td class="xn">590.12</td><td class="xn"><b>13.67</b> <span class="xtag xV">V</span></td></tr>
+<tr><td>Instructional aides (paraprofessionals)</td><td class="xn">271.60</td><td class="xn">29.70 <span class="xtag xC">C</span></td></tr>
+<tr class="xtot"><td>Teachers plus aides</td><td class="xn">861.72</td><td class="xn"><b>9.36</b> <span class="xtag xC">C</span></td></tr>
+<tr><td>All district staff</td><td class="xn">1,241.77</td><td class="xn">6.50 <span class="xtag xC">C</span></td></tr></table>
+<div class="xtiles"><div class="xtile"><div class="xk">Students per teacher</div><div class="xv">13.7</div><div class="xs">Kansas statewide ≈ 13.2 (2024–25)</div></div>
+<div class="xtile xdue"><div class="xk">Students per teacher or aide</div><div class="xv">9.4</div><div class="xs">1 adult in the classroom for every 9.4 students <span class="xtag xC">C</span></div></div>
+<div class="xtile"><div class="xk">Aides per teacher</div><div class="xv">0.46</div><div class="xs">about 1 aide for every 2 teachers <span class="xtag xC">C</span></div></div></div>
+<p class="xnote">Payroll check (2025–26, KansasOpenGov): 703 people coded "Teacher" ($45.6M) and 565 coded "Para" ($9.8M, average $17,359, so many are part-time) <span class="xtag xV">V</span>. Headcounts are higher than FTE because part-time and partial-year people each count as one. Ratio is not class size: it includes specialists, special education and pre-K staff.</p>
+<p class="xnote">Sources: <a href="https://nces.ed.gov/ccd/districtsearch/district_detail.asp?ID2=2009140">NCES district detail, Maize (ID 2009140)</a> · <a href="https://kansasopengov.org/databank/district-payroll/">KansasOpenGov district payroll</a> · <a href="https://usafacts.org/answers/what-is-the-student-teacher-ratio-of-public-schools/state/kansas/">USAFacts Kansas ratio</a>.</p></div></template>
+<template id="src-pt_pay"><div class="ptx" id="t-pay2">
+<style>#t-pay2{max-width:1080px}#t-pay2 p{line-height:1.55}#t-pay2 h3{margin-top:22px;border-bottom:2px solid var(--blueT);padding-bottom:4px}#t-pay2 details{margin:8px 0}#t-pay2 summary{cursor:pointer;font-weight:bold;padding:6px 0}</style>
+<h2>Pay and pensions</h2>
+<p class="xnote">Who is paid from the taxes on your bill, and the pensions behind them. Actual pay comes from payroll records obtained under the Kansas Open Records Act and posted by KansasOpenGov (total pay: base, overtime, bonuses and allowances; <b>health, pension and Social Security are not included</b>). Read Nov 30, 2026. Labels: <span class="xtag xV">V</span> documented · <span class="xtag xC">C</span> calculated · <span class="xtag xQ">?</span> unconfirmed.</p>
+
+<h3>1. Your officeholders: pay and package</h3>
+<table>
+<tr><th>Office · officeholder</th><th class="xn">Pay</th><th>Package and retirement</th></tr>
+<tr><td>President · Donald J. Trump</td><td class="xn">$400,000</td><td>Set by federal law; plus expense allowance. Lifetime pension under the Former Presidents Act.</td></tr>
+<tr><td>U.S. Senators · Jerry Moran, Roger Marshall (to Jan 3, 2027), Adam Hamilton (from Jan 3, 2027)</td><td class="xn">$174,000</td><td>Federal employee health plan; Federal Employees Retirement System (pension + Thrift Savings Plan) + Social Security.</td></tr>
+<tr><td>U.S. Representative · Ron Estes</td><td class="xn">$174,000</td><td>Same as senators.</td></tr>
+<tr><td>Governor · Laura Kelly (to Jan 11, 2027), then Cindy Holscher</td><td class="xn">$174,000 <small>(2025 paid: $169,862)</small></td><td>By law equal to a member of Congress's pay since 2025 (was $110,000) <span class="xtag xV">V</span>. State health plan; KPERS elected-official option.</td></tr>
+<tr><td>Kansas Senator · Joe Claeys (D27)</td><td class="xn">$44,892 base <small>(2025 paid: $40,072)</small></td><td>Base salary raised 4.4% for 2026 when lawmakers overrode the governor's veto; with session per diem, members receive about $58,000 a year <span class="xtag xV">V</span>. Legislators may join KPERS.</td></tr>
+<tr><td>Kansas Representative · Leo Delperdang (D94)</td><td class="xn">$44,892 base <small>(2025 paid: $42,188)</small></td><td>Same as senators.</td></tr>
+<tr><td>State Board of Education · Debby Potter (D10)</td><td class="xn">$88.66/day <small>(2025 paid: $5,586)</small></td><td>KSDE set FY2026 board pay at $88.66 per working day, unchanged since 2009 <span class="xtag xV">V</span>; a later raise toward the legislators' daily rate was reported <span class="xtag xQ">?</span>. Payroll record is "Deborah L Potter," Department of Education board member <span class="xtag xQ">?</span>.</td></tr>
+<tr><td>County Commissioner · Stephanie Wise (D3)</td><td class="xn">$104,548 <small>(2025 paid)</small></td><td>Full-time county employees under county policy 4.2005: raises capped at 3% unless the board votes otherwise; vehicle and phone allowances (reported $4,800 and $750 a year) <span class="xtag xV">V</span>; county health benefits; KPERS elected-official option, or no county retirement if they decline <span class="xtag xV">V</span>. 2027 budget: $551,475 for 5 commissioners ≈ $110,295 each <span class="xtag xC">C</span>.</td></tr>
+<tr><td>County Clerk · Kelly Arnold</td><td class="xn">$119,585 <small>(2025 paid)</small></td><td>Same county elected-official policy.</td></tr>
+<tr><td>County Treasurer · Brandi Baily</td><td class="xn">$130,150 <small>(2025 paid)</small></td><td>Same county elected-official policy.</td></tr>
+<tr><td>Mayor of Wichita · Lily Wu</td><td class="xn">$143,528 <small>(2025 paid)</small></td><td>City pay set by council ordinance; city benefits. Retirement plan not confirmed <span class="xtag xQ">?</span>.</td></tr>
+<tr><td>Wichita City Council · J.V. Johnston (D5)</td><td class="xn">$62,379 <small>(2025 paid)</small></td><td>All six council members were paid $62,379–$62,557 in 2025 <span class="xtag xV">V</span>.</td></tr>
+<tr><td>USD 266 Board · Andrew Johnson, Kerry Fellows, Troy Palmer</td><td class="xn">$0 in payroll</td><td>No board members appear in the district payroll <span class="xtag xV">V</span>; Kansas school board members generally serve unpaid <span class="xtag xQ">?</span>.</td></tr>
+<tr><td>USD 266 Recreation Commission</td><td class="xn"><span class="xtag xQ">?</span></td><td>Appointed board; pay not found.</td></tr>
+</table>
+<p class="xnote">Appointed leaders paid more than the elected officials who hire them (2025): Wichita City Manager $260,985; Sedgwick County Manager $264,318; USD 266 Superintendent Dr. Raquel Greer $282,726 (2025–26 payroll) <span class="xtag xV">V</span>.</p>
+
+<h3>2. The workforce your taxes pay for</h3>
+<table>
+<tr><th>Government</th><th class="xn">People paid</th><th class="xn">Total payroll</th><th class="xn">Average</th><th class="xn">Median</th><th class="xn">Paid $100,000+</th></tr>
+<tr><td>City of Wichita (2025)</td><td class="xn">4,103</td><td class="xn">$237.2 million</td><td class="xn">$57,822</td><td class="xn">$56,539</td><td class="xn">657</td></tr>
+<tr><td>Sedgwick County (2025)</td><td class="xn">4,168</td><td class="xn">$198.4 million</td><td class="xn">$47,604</td><td class="xn">$48,420</td><td class="xn">348</td></tr>
+<tr><td>Maize USD 266 (2025–26)</td><td class="xn">2,293</td><td class="xn">$81.1 million</td><td class="xn">$35,363</td><td class="xn">$24,330</td><td class="xn">49</td></tr>
+</table>
+<p class="xnote">Counts include part-time, seasonal and substitute workers, which pull the averages down <span class="xtag xC">C</span>. USD 266 by role (2025–26): 703 teachers averaged $64,904 (median $63,819); 67 administrators averaged $108,493; 565 paraeducators averaged $17,358 <span class="xtag xC">C</span>. State of Kansas: payroll has about 47,300 records for the latest year; the average was not computed here <span class="xtag xQ">?</span>. Wichita State University: 3,235 people on the 2025 state payroll.</p>
+
+<h3>3. Top 25 earners</h3>
+<details open><summary>City of Wichita, 2025</summary><table><tr><th class="xn">#</th><th>Name</th><th>Position</th><th class="xn">Total pay</th></tr>
+<tr><td class="xn">1</td><td>Robert Layton</td><td>City Manager</td><td class="xn">$260,985</td></tr>
+<tr><td class="xn">2</td><td>Jennifer Magana</td><td>Department Director - Law</td><td class="xn">$254,363</td></tr>
+<tr><td class="xn">3</td><td>Joseph Sullivan</td><td>Department Director - Police</td><td class="xn">$251,213</td></tr>
+<tr><td class="xn">4</td><td>Donte Martin</td><td>Assistant City Manager</td><td class="xn">$250,675</td></tr>
+<tr><td class="xn">5</td><td>Troy Anderson</td><td>Assistant City Manager</td><td class="xn">$244,683</td></tr>
+<tr><td class="xn">6</td><td>Kenneth Kimble</td><td>Police Sergeant</td><td class="xn">$244,014</td></tr>
+<tr><td class="xn">7</td><td>Matthew Bowen</td><td>Fire Battalion Chief</td><td class="xn">$234,742</td></tr>
+<tr><td class="xn">8</td><td>Gary Janzen</td><td>Department Director - Public Works</td><td class="xn">$229,139</td></tr>
+<tr><td class="xn">9</td><td>Sally Stang</td><td>Department Director - Housing</td><td class="xn">$223,811</td></tr>
+<tr><td class="xn">10</td><td>Jason Hood</td><td>Department Director - Human Resources</td><td class="xn">$222,730</td></tr>
+<tr><td class="xn">11</td><td>Jesse Romo</td><td>Department Director - Airport</td><td class="xn">$222,151</td></tr>
+<tr><td class="xn">12</td><td>Elizabeth Snow</td><td>Department Director - Fire</td><td class="xn">$220,956</td></tr>
+<tr><td class="xn">13</td><td>Mark Manning</td><td>Department Director - Finance</td><td class="xn">$218,144</td></tr>
+<tr><td class="xn">14</td><td>Michael Mayta</td><td>Department Director - Information Technology</td><td class="xn">$212,018</td></tr>
+<tr><td class="xn">15</td><td>Sharon Dickgrafe</td><td>Chief Deputy City Attorney</td><td class="xn">$198,010</td></tr>
+<tr><td class="xn">16</td><td>Kelly Mar</td><td>Police Sergeant</td><td class="xn">$197,876</td></tr>
+<tr><td class="xn">17</td><td>Roderick Miller</td><td>Police Captain</td><td class="xn">$197,484</td></tr>
+<tr><td class="xn">18</td><td>Jaime Nix</td><td>Department Director - Library</td><td class="xn">$195,587</td></tr>
+<tr><td class="xn">19</td><td>Edward Brower</td><td>Police Sergeant</td><td class="xn">$192,872</td></tr>
+<tr><td class="xn">20</td><td>Robert Henning</td><td>Police Lieutenant</td><td class="xn">$191,767</td></tr>
+<tr><td class="xn">21</td><td>Anthony Klumpp</td><td>Police Sergeant</td><td class="xn">$190,723</td></tr>
+<tr><td class="xn">22</td><td>Jennifer Jones</td><td>Municipal Court Judge</td><td class="xn">$189,663</td></tr>
+<tr><td class="xn">23</td><td>Jeffery Swanson</td><td>Police Sergeant</td><td class="xn">$189,551</td></tr>
+<tr><td class="xn">24</td><td>Larry Carlson</td><td>Police Lieutenant</td><td class="xn">$187,855</td></tr>
+<tr><td class="xn">25</td><td>Scott Wadle</td><td>Department Director - Planning</td><td class="xn">$187,613</td></tr>
+</table></details>
+<details><summary>Sedgwick County, 2025</summary><table><tr><th class="xn">#</th><th>Name</th><th>Position</th><th class="xn">Total pay</th></tr>
+<tr><td class="xn">1</td><td>Rex Lear</td><td>Chief Clinical Director</td><td class="xn">$324,611</td></tr>
+<tr><td class="xn">2</td><td>Clifford Arnold</td><td>Clinical Director</td><td class="xn">$296,730</td></tr>
+<tr><td class="xn">3</td><td>Timothy Gorrill</td><td>Coroner/Medical Examiner</td><td class="xn">$290,975</td></tr>
+<tr><td class="xn">4</td><td>Thomas Stolz</td><td>County Manager</td><td class="xn">$264,318</td></tr>
+<tr><td class="xn">5</td><td>Jeffrey Easter</td><td>County Sheriff</td><td class="xn">$251,633</td></tr>
+<tr><td class="xn">6</td><td>Scott Kipper</td><td>Deputy Coroner</td><td class="xn">$248,290</td></tr>
+<tr><td class="xn">7</td><td>Timothy Kaufman</td><td>Deputy County Manager</td><td class="xn">$247,240</td></tr>
+<tr><td class="xn">8</td><td>Kathrine Girrens</td><td>Clinical Director</td><td class="xn">$247,028</td></tr>
+<tr><td class="xn">9</td><td>Harley Schainost</td><td>Deputy Coroner</td><td class="xn">$230,385</td></tr>
+<tr><td class="xn">10</td><td>Kevin Brinker</td><td>Benefited PT EMSS Medical</td><td class="xn">$218,134</td></tr>
+<tr><td class="xn">11</td><td>Marc Bennett</td><td>District Attorney</td><td class="xn">$216,215</td></tr>
+<tr><td class="xn">12</td><td>Katherine Grimsley</td><td>Benefited PT Clinical Dir</td><td class="xn">$205,619</td></tr>
+<tr><td class="xn">13</td><td>Gregory Peters</td><td>Fire Captain</td><td class="xn">$195,174</td></tr>
+<tr><td class="xn">14</td><td>Lindsay Poe Rousseau</td><td>Chief Financial Officer</td><td class="xn">$194,124</td></tr>
+<tr><td class="xn">15</td><td>Ron Paschal</td><td>Deputy District Attorney</td><td class="xn">$192,820</td></tr>
+<tr><td class="xn">16</td><td>Nicholas Sholander</td><td>Detention Corporal</td><td class="xn">$191,225</td></tr>
+<tr><td class="xn">17</td><td>Tania Cole</td><td>Assistant County Manager</td><td class="xn">$183,209</td></tr>
+<tr><td class="xn">18</td><td>Justin Waggoner</td><td>County Counselor</td><td class="xn">$182,492</td></tr>
+<tr><td class="xn">19</td><td>Cleve Werner</td><td>Detention Deputy</td><td class="xn">$180,849</td></tr>
+<tr><td class="xn">20</td><td>Russell Leeds</td><td>Assistant County Manager</td><td class="xn">$177,499</td></tr>
+<tr><td class="xn">21</td><td>Derek Haas</td><td>Detention Deputy</td><td class="xn">$175,585</td></tr>
+<tr><td class="xn">22</td><td>Aaron Breitenbach</td><td>Deputy District Attorney</td><td class="xn">$175,235</td></tr>
+<tr><td class="xn">23</td><td>Christopher Labrum</td><td>MABCD Director</td><td class="xn">$173,870</td></tr>
+<tr><td class="xn">24</td><td>Adam Smith</td><td>President CEO Exploration</td><td class="xn">$172,987</td></tr>
+<tr><td class="xn">25</td><td>Boyd Isherwood</td><td>Deputy District Attorney</td><td class="xn">$172,752</td></tr>
+</table></details>
+<details><summary>Maize USD 266, 2025–26</summary><table><tr><th class="xn">#</th><th>Name</th><th>Position</th><th class="xn">Total pay</th></tr>
+<tr><td class="xn">1</td><td>Raquel Greer</td><td>Administration (Superintendent)</td><td class="xn">$282,726</td></tr>
+<tr><td class="xn">2</td><td>Amanda Piotrowski</td><td>Administration</td><td class="xn">$179,272</td></tr>
+<tr><td class="xn">3</td><td>Christy Skelton</td><td>Administration</td><td class="xn">$162,989</td></tr>
+<tr><td class="xn">4</td><td>Michael Dome</td><td>Administration</td><td class="xn">$158,024</td></tr>
+<tr><td class="xn">5</td><td>Kenneth Botts</td><td>Administration</td><td class="xn">$145,890</td></tr>
+<tr><td class="xn">6</td><td>Michael Boykins</td><td>Administration</td><td class="xn">$133,488</td></tr>
+<tr><td class="xn">7</td><td>Darin Augustine</td><td>Administration</td><td class="xn">$127,459</td></tr>
+<tr><td class="xn">8</td><td>Brandi Clarke</td><td>Administration</td><td class="xn">$127,459</td></tr>
+<tr><td class="xn">9</td><td>Cortlee Haynes</td><td>Administration</td><td class="xn">$126,931</td></tr>
+<tr><td class="xn">10</td><td>David Jennings</td><td>Administration</td><td class="xn">$125,795</td></tr>
+<tr><td class="xn">11</td><td>Clark Fichtl</td><td>Administration</td><td class="xn">$124,659</td></tr>
+<tr><td class="xn">12</td><td>Chad Cramer</td><td>Administration</td><td class="xn">$123,566</td></tr>
+<tr><td class="xn">13</td><td>John Anderson</td><td>Teacher</td><td class="xn">$122,826</td></tr>
+<tr><td class="xn">14</td><td>Brent Pfeifer</td><td>Teacher</td><td class="xn">$122,320</td></tr>
+<tr><td class="xn">15</td><td>Matthias Morford</td><td>Administration</td><td class="xn">$121,619</td></tr>
+<tr><td class="xn">16</td><td>Bryan Wilson</td><td>Administration</td><td class="xn">$119,648</td></tr>
+<tr><td class="xn">17</td><td>Lisa Ellis</td><td>Administration</td><td class="xn">$119,510</td></tr>
+<tr><td class="xn">18</td><td>Joshua Bargdill</td><td>Administration</td><td class="xn">$119,394</td></tr>
+<tr><td class="xn">19</td><td>Timothy Brant</td><td>Administration</td><td class="xn">$118,898</td></tr>
+<tr><td class="xn">20</td><td>Heather Vincent</td><td>Administration</td><td class="xn">$116,952</td></tr>
+<tr><td class="xn">21</td><td>Lindsay King</td><td>Administration</td><td class="xn">$116,271</td></tr>
+<tr><td class="xn">22</td><td>Andrea Palmer</td><td>Administration</td><td class="xn">$115,921</td></tr>
+<tr><td class="xn">23</td><td>Jenifer Smith</td><td>Administration</td><td class="xn">$115,921</td></tr>
+<tr><td class="xn">24</td><td>Eric Hofer-Holdeman</td><td>Administration</td><td class="xn">$111,991</td></tr>
+<tr><td class="xn">25</td><td>Karen LaMunyon</td><td>Administration</td><td class="xn">$111,964</td></tr>
+</table><p class="xnote">The payroll lists most leaders only as "Administration." The superintendent is identified from district records.</p></details>
+<details><summary>State of Kansas, 2025 (all agencies; 9 of the top 25 are at Wichita State, which your county WSU levy also supports)</summary><table><tr><th class="xn">#</th><th>Name</th><th>Agency · position</th><th class="xn">Total pay</th></tr>
+<tr><td class="xn">1</td><td>Travis C Goff</td><td>University of Kansas · Athletics Director</td><td class="xn">$1,692,269</td></tr>
+<tr><td class="xn">2</td><td>John S Tomblin</td><td>Wichita State University · Executive VP for Research and Industry and Defense Programs</td><td class="xn">$1,248,500</td></tr>
+<tr><td class="xn">3</td><td>Doug A Girod</td><td>University of Kansas · Chancellor</td><td class="xn">$954,450</td></tr>
+<tr><td class="xn">4</td><td>Gene F Taylor</td><td>Kansas State University · Director of Athletics</td><td class="xn">$925,000</td></tr>
+<tr><td class="xn">5</td><td>Akinlolu O Ojo</td><td>KU Medical Center · Executive Dean, School of Medicine</td><td class="xn">$778,994</td></tr>
+<tr><td class="xn">6</td><td>Richard H Linton</td><td>Kansas State University · President</td><td class="xn">$731,500</td></tr>
+<tr><td class="xn">7</td><td>Waruna P Seneviratne</td><td>Wichita State University · NIAR Director Research</td><td class="xn">$674,262</td></tr>
+<tr><td class="xn">8</td><td>Gerardo Olivares</td><td>Wichita State University · Senior Research Scientist/Director</td><td class="xn">$651,012</td></tr>
+<tr><td class="xn">9</td><td>Richard D Muma</td><td>Wichita State University · President</td><td class="xn">$622,500</td></tr>
+<tr><td class="xn">10</td><td>David W Vranicar</td><td>KU Medical Center · Sr Vice Chancellor and COO</td><td class="xn">$591,484</td></tr>
+<tr><td class="xn">11</td><td>Barbara A Bichelmeyer</td><td>University of Kansas · Exec. Vice Chancellor/Provost</td><td class="xn">$517,873</td></tr>
+<tr><td class="xn">12</td><td>Matthias A Salathe</td><td>KU Medical Center · Sr Vice Chancellor of Research</td><td class="xn">$517,250</td></tr>
+<tr><td class="xn">13</td><td>John A Taylor</td><td>KU Medical Center · Professor</td><td class="xn">$513,700</td></tr>
+<tr><td class="xn">14</td><td>Shawn R Ehrstein</td><td>Wichita State University · NIAR Director Research</td><td class="xn">$513,158</td></tr>
+<tr><td class="xn">15</td><td>Bruce A Fink</td><td>KPERS · Chief Investment Officer</td><td class="xn">$505,716</td></tr>
+<tr><td class="xn">16</td><td>Christopher F Falldine</td><td>Emporia State University · Vice President</td><td class="xn">$501,037</td></tr>
+<tr><td class="xn">17</td><td>Roy A Jensen</td><td>KU Medical Center · Director, KU Cancer Center</td><td class="xn">$495,640</td></tr>
+<tr><td class="xn">18</td><td>Raymond L Lauber</td><td>Emporia State University · Director</td><td class="xn">$476,354</td></tr>
+<tr><td class="xn">19</td><td>Melinda Marie Laubach-Hock</td><td>Wichita State University · NIAR Director of Sustainment</td><td class="xn">$472,656</td></tr>
+<tr><td class="xn">20</td><td>Ronald Joseph Towry</td><td>Wichita State University · NIAR Director of Engineering Programs</td><td class="xn">$469,996</td></tr>
+<tr><td class="xn">21</td><td>Matthew S Mayo</td><td>KU Medical Center · Chair, Biostatistics &amp; Data Science</td><td class="xn">$469,237</td></tr>
+<tr><td class="xn">22</td><td>Chari J Young</td><td>KU Medical Center · Sr Vice Chancellor and CHRO</td><td class="xn">$466,691</td></tr>
+<tr><td class="xn">23</td><td>Rachael Missri Andrulonis</td><td>Wichita State University · Director, Advanced Materials Research</td><td class="xn">$464,757</td></tr>
+<tr><td class="xn">24</td><td>Jeffrey S DeWitt</td><td>University of Kansas · CFO, Sr Vice Chancellor</td><td class="xn">$463,344</td></tr>
+<tr><td class="xn">25</td><td>Anthony Sung</td><td>KU Medical Center · Professor</td><td class="xn">$457,735</td></tr>
+</table></details>
+
+<h3>4. Pension funds behind these jobs</h3>
+<table>
+<tr><th>Plan</th><th>Who is in it</th><th class="xn">Funded</th><th class="xn">Unfunded liability</th><th>Contributions</th></tr>
+<tr><td><b>KPERS</b> (Kansas Public Employees Retirement System), all groups</td><td>State workers, all USD 266 school employees, most county workers, county elected officials who opt in, legislators who opt in</td><td class="xn"><b>75%</b></td><td class="xn"><b>$10.00 billion</b></td><td>Valuation as of Dec 31, 2025; 2025 investment return 13.4% <span class="xtag xV">V</span>. State/School group 76%, projected to reach 80% in 2028 if assumptions hold <span class="xtag xV">V</span>. Members pay 6%; employers paid 11.68% (State/School, FY2026) and 9.59% (Local, CY2026) <span class="xtag xV">V</span>.</td></tr>
+<tr><td><b>KP&amp;F</b> (Kansas Police and Firemen's), part of KPERS</td><td>Sheriff and deputies, county fire district</td><td class="xn" colspan="2">Included in KPERS totals</td><td>Members pay 7.15%; employers 24.69% (FY2026) <span class="xtag xV">V</span>.</td></tr>
+<tr><td><b>Wichita Employees' Retirement System</b></td><td>Civilian city employees</td><td class="xn">88%</td><td class="xn"><span class="xtag xQ">?</span></td><td>$693.8 million assets; 3,285 participants; 100% of required contribution paid (Public Plans Database, as of 2024) <span class="xtag xV">V</span>.</td></tr>
+<tr><td><b>Wichita Police &amp; Fire Retirement System</b></td><td>City police and firefighters</td><td class="xn">87%</td><td class="xn"><span class="xtag xQ">?</span></td><td>$922.4 million assets; 2,338 participants; 100% of required paid (as of 2024) <span class="xtag xV">V</span>.</td></tr>
+</table>
+<div class="xcard xwarn"><b>The underfunded one is KPERS.</b> At 75% funded it holds three dollars for every four it owes, a $10.00 billion gap. KPERS itself calls 80% and rising "good," on the way to 100% <span class="xtag xV">V</span>. The two Wichita plans are better funded (87–88%). Your property tax pays the county and city employer shares; the State/School share, including every USD 266 employee's KPERS, is paid by the state from income and sales taxes <span class="xtag xC">C</span>.</div>
+<div class="xrb"><div class="xr"><b>Red team:</b> A $10 billion unfunded liability is a debt future taxpayers must cover. Higher employer rates squeeze out services, and a 7% return assumption can mask risk.</div><div class="xb"><b>Blue team:</b> The state has paid the full actuarially required contribution seven years running, and the funded ratio has risen from 71.6% (2021) to 75% (2025). The gap is being closed on schedule, not ignored.</div></div>
+
+<h3>Sources</h3>
+<ul class="xfiles">
+<li>Payroll: <a href="https://kansasopengov.org/databank/city-payroll/">KansasOpenGov city payroll</a> · <a href="https://kansasopengov.org/databank/county-payroll/">county payroll</a> · <a href="https://kansasopengov.org/databank/district-payroll/">school district payroll</a> · <a href="https://kansasopengov.org/databank/payroll-all-state-employees/">state employee payroll</a> (obtained by open-records requests)</li>
+<li>Officeholder pay: <a href="https://www.kcur.org/politics-elections-and-government/2026-04-11/kansas-lawmakers-pay-raise-veto">KCUR: legislators' 4.4% raise, governor $174,000</a> · <a href="https://www.ksrevisor.gov/docs/LCC_Packet20250707/Item_3_Staff_Budget_Preparation.pdf">$44,892 base legislative pay</a> · <a href="https://www.newsfromthestates.com/node/437501">Kansas Reflector: ~$58,000 with per diem</a> · <a href="https://kslegislature.gov/li/s/statute/075_000_0000_chapter/075_031_0000_article/075_031_0001a_section/075_031_0001a_k.pdf">K.S.A. 75-3101a</a> · <a href="https://www.ksde.gov/Home/Quick-Links/News-Room/ArtMID/3386/ArticleID/4356/State-Board-votes-to-continue-the-modified-emergency-substitute-teacher-license">KSDE board pay</a> · <a href="https://sedgwickcounty.org/media/68084/42005-elected-official-pay-and-retirement.pdf">County policy 4.2005</a> · <a href="https://www.sedgwickcounty.org/media/73636/board-of-county-commissioners_aod.pdf">County commission 2027 budget</a> · <a href="https://www.aol.com/sedgwick-county-commissioners-earn-over-112700970.html">Commissioner allowances</a></li>
+<li>Pensions: <a href="https://www.kspers.gov/actuarialvaluation">KPERS 2025 valuation</a> · <a href="https://kspers.gov/LetterFromAlan">KPERS on the 80% benchmark</a> · <a href="https://budget.kansas.gov/wp-content/uploads/365-KPERS-BUDGET-Narrative-FY-2026.pdf">KPERS FY2026 budget (rates)</a> · <a href="https://budget.kansas.gov/wp-content/uploads/365-KPERS-Budget-Review-Narrative-FY-2027.pdf">KP&amp;F member rate</a> · <a href="https://publicplansdata.org/quick-facts/by-state/state/?state=KS">Public Plans Database (Wichita plans)</a> · <a href="https://kpers.org/actuarialvaluation">KPERS 2022 valuation</a></li>
+</ul>
+</div></template>
+<template id="src-pt_kpers"><div class="ptx" id="t-kpers">
+<style>#t-kpers{max-width:1080px}#t-kpers p{line-height:1.55}#t-kpers h3{margin-top:22px;border-bottom:2px solid var(--blueT);padding-bottom:4px}#t-kpers li{margin:5px 0}</style>
+<h2>KPERS health: how sound is the pension fund?</h2>
+<p class="xnote">KPERS (Kansas Public Employees Retirement System, K.S.A. 74-4901 et seq.) covers every USD 266 employee, most Sedgwick County workers, state workers, and through KP&amp;F the sheriff's deputies and firefighters. Latest actuarial valuation: as of Dec 31, 2025, delivered to the board July 16, 2026. Read Nov 30, 2026.</p>
+
+<div class="xlede xcard" style="background:var(--blueT);border-left:5px solid var(--blue)"><b>Short answer: improving, but still underfunded.</b> KPERS holds about <b>75 cents for every dollar</b> it has promised, a <b>$10.0 billion</b> gap. That is the best it has been in decades (56% at the low), but below the national average for public plans (about 85% projected for 2026) and below the 80% mark KPERS itself calls "good." Most of the recent gain came from strong markets, so a bad market year would undo part of it <span class="xtag xV">V</span>.</div>
+
+<div class="xtiles">
+<div class="xtile xdue"><div class="xk">Funded ratio (actuarial)</div><div class="xv">74.9%</div><div class="xs">Dec 31, 2025 · up from 74.0% <span class="xtag xV">V</span></div></div>
+<div class="xtile xdue"><div class="xk">Unfunded liability</div><div class="xv">$10.00B</div><div class="xs">$10,002,038,558 · prior $10.05B <span class="xtag xV">V</span></div></div>
+<div class="xtile"><div class="xk">Promised (liability)</div><div class="xv">$39.84B</div><div class="xs">Assets: $29.84B actuarial, $30.89B market <span class="xtag xV">V</span></div></div>
+<div class="xtile"><div class="xk">2025 investment return</div><div class="xv">13.4%</div><div class="xs">Target 7.0% · 20-yr 7.5% · 25-yr 6.9% <span class="xtag xV">V</span></div></div>
+</div>
+
+<h3>1. Funded ratio, 2021–2025</h3>
+<svg viewBox="0 0 520 200" width="100%" style="max-width:560px;background:#fff;border:1px solid var(--line);border-radius:8px" role="img" aria-label="KPERS funded ratio 2021 to 2025"><line x1="50" x2="490" y1="160.0" y2="160.0" stroke="#e5e5e5"/><text x="44" y="164.0" font-size="11" text-anchor="end" fill="#5f6368">60%</text><line x1="50" x2="490" y1="125.0" y2="125.0" stroke="#e5e5e5"/><text x="44" y="129.0" font-size="11" text-anchor="end" fill="#5f6368">70%</text><line x1="50" x2="490" y1="90.0" y2="90.0" stroke="#e5e5e5"/><text x="44" y="94.0" font-size="11" text-anchor="end" fill="#5f6368">80%</text><line x1="50" x2="490" y1="55.0" y2="55.0" stroke="#e5e5e5"/><text x="44" y="59.0" font-size="11" text-anchor="end" fill="#5f6368">90%</text><line x1="50" x2="490" y1="20.0" y2="20.0" stroke="#e5e5e5"/><text x="44" y="24.0" font-size="11" text-anchor="end" fill="#5f6368">100%</text><line x1="50" x2="490" y1="90.0" y2="90.0" stroke="#C9761A" stroke-dasharray="5 4"/><text x="490" y="85.0" font-size="11" text-anchor="end" fill="#7A4508">80% "good" mark</text><polyline points="50,119.4 160,113.1 270,111.0 380,111.0 490,107.8" fill="none" stroke="#2A62B0" stroke-width="3"/><circle cx="50" cy="119.4" r="4" fill="#2A62B0"/><text x="50" y="110.4" font-size="12" text-anchor="middle" fill="#173F7A">71.6%</text><text x="50" y="178" font-size="12" text-anchor="middle" fill="#5f6368">2021</text><circle cx="160" cy="113.1" r="4" fill="#2A62B0"/><text x="160" y="104.1" font-size="12" text-anchor="middle" fill="#173F7A">73.4%</text><text x="160" y="178" font-size="12" text-anchor="middle" fill="#5f6368">2022</text><circle cx="270" cy="111.0" r="4" fill="#2A62B0"/><text x="270" y="102.0" font-size="12" text-anchor="middle" fill="#173F7A">74.0%</text><text x="270" y="178" font-size="12" text-anchor="middle" fill="#5f6368">2023</text><circle cx="380" cy="111.0" r="4" fill="#2A62B0"/><text x="380" y="102.0" font-size="12" text-anchor="middle" fill="#173F7A">74.0%</text><text x="380" y="178" font-size="12" text-anchor="middle" fill="#5f6368">2024</text><circle cx="490" cy="107.8" r="4" fill="#2A62B0"/><text x="490" y="98.8" font-size="12" text-anchor="middle" fill="#173F7A">74.9%</text><text x="490" y="178" font-size="12" text-anchor="middle" fill="#5f6368">2025</text></svg>
+<p class="xnote">2021 71.6%, 2022 73.4%, 2023 74.0%, 2024 74.0%, 2025 74.9% <span class="xtag xV">V</span>. Unfunded liability: 2021 $9.83B, 2022 $9.57B, 2024 $10.05B, 2025 $10.00B <span class="xtag xV">V</span>. The gap in dollars has barely moved in five years; the ratio rose because assets grew faster than promises <span class="xtag xC">C</span>.</p>
+
+<h3>2. By group (Dec 31, 2025)</h3>
+<table><tr><th>Group</th><th class="xn">Promised</th><th class="xn">Unfunded</th><th style="width:28%">Funded</th><th class="xn">Active members</th><th class="xn">Retirees &amp; beneficiaries</th></tr>
+<tr><td>State</td><td class="xn">$5,649M</td><td class="xn">$1,361M</td><td><div style="display:flex;gap:6px;align-items:center"><div class="xtrack" style="flex:1;height:16px"><div class="xfill xf1" style="width:75.9%"></div></div><b>75.9%</b></div></td><td class="xn">21,138</td><td class="xn">21,956</td></tr>
+<tr><td>School (all USD 266 staff)</td><td class="xn">$20,682M</td><td class="xn">$4,889M</td><td><div style="display:flex;gap:6px;align-items:center"><div class="xtrack" style="flex:1;height:16px"><div class="xfill xf1" style="width:76.4%"></div></div><b>76.4%</b></div></td><td class="xn">87,875</td><td class="xn">64,772</td></tr>
+<tr><td>Local (county, city)</td><td class="xn">$8,009M</td><td class="xn">$2,173M</td><td><div style="display:flex;gap:6px;align-items:center"><div class="xtrack" style="flex:1;height:16px"><div class="xfill xf2" style="width:72.9%"></div></div><b>72.9%</b></div></td><td class="xn">38,306</td><td class="xn">26,153</td></tr>
+<tr><td>KP&amp;F (sheriff, police, fire)</td><td class="xn">$5,237M</td><td class="xn">$1,550M</td><td><div style="display:flex;gap:6px;align-items:center"><div class="xtrack" style="flex:1;height:16px"><div class="xfill xf2" style="width:70.4%"></div></div><b>70.4%</b></div></td><td class="xn">8,951</td><td class="xn">6,613</td></tr>
+<tr><td>Judges</td><td class="xn">$266M</td><td class="xn">$29M</td><td><div style="display:flex;gap:6px;align-items:center"><div class="xtrack" style="flex:1;height:16px"><div class="xfill xf1" style="width:89.1%"></div></div><b>89.1%</b></div></td><td class="xn">284</td><td class="xn">336</td></tr>
+<tr class="xtot"><td>Total</td><td class="xn">$39,844M</td><td class="xn">$10,002M</td><td><b>74.9%</b></td><td class="xn">156,554</td><td class="xn">119,830</td></tr></table>
+<p class="xnote">Orange bars are below 75%. The two groups your property tax pays directly, <b>Local</b> (county and city employers) and <b>KP&amp;F</b> (sheriff, fire), are the two weakest <span class="xtag xC">C</span>. The State/School group reached 76%, the highest since it was tracked separately (49% in 2012), and is projected to reach 80% in 2028 if every assumption holds <span class="xtag xV">V</span>.</p>
+
+<h3>3. Money in, money out (fiscal 2025)</h3>
+<div class="xbar"><span>Contributions in</span><div class="xtrack"><div class="xfill xf1" style="width:63%"></div></div><b>$1.7B</b></div>
+<div class="xbar"><span>Investment income</span><div class="xtrack"><div class="xfill xf3" style="width:100%"></div></div><b>$2.7B</b></div>
+<div class="xbar"><span>Benefits paid out</span><div class="xtrack"><div class="xfill xf2" style="width:89%"></div></div><b>$2.4B</b></div>
+<p class="xnote">Benefits paid exceed contributions by about $0.7B a year, so KPERS depends on investment earnings to keep growing <span class="xtag xC">C</span>. Assets were $9.8B in 2000 and $30.2B at the end of 2025 <span class="xtag xV">V</span>. Retirees and beneficiaries are growing faster than active workers; the actuary warns that stagnant active membership "can have an adverse impact" on contribution rates <span class="xtag xV">V</span>.</p>
+
+<h3>4. Who pays, and how much</h3>
+<table><tr><th>Group</th><th class="xn">Employer rate now</th><th class="xn">Employer rate set by 2025 valuation</th><th class="xn">Member pays</th><th>Paid from</th></tr>
+<tr><td>State/School</td><td class="xn">11.68% (FY2026)</td><td class="xn">11.21% (FY2029)</td><td class="xn">6%</td><td>State general fund (income and sales tax), not your local levy <span class="xtag xV">V</span></td></tr>
+<tr><td>Local</td><td class="xn">9.59% (CY2026)</td><td class="xn">9.35% (CY2028)</td><td class="xn">6%</td><td>County and city budgets, so partly your property tax <span class="xtag xC">C</span></td></tr>
+<tr><td>KP&amp;F</td><td class="xn">24.69% (FY2026)</td><td class="xn">23.81% (CY2028)</td><td class="xn">7.15%</td><td>County sheriff and fire budgets <span class="xtag xC">C</span></td></tr>
+<tr><td>Judges</td><td class="xn">—</td><td class="xn">23.93% (FY2029)</td><td class="xn">—</td><td>State</td></tr></table>
+<p class="xnote">If returns average 7%, the actuary projects State/School falling to about 10%, Local to about 8.5% and KP&amp;F to about 23% <span class="xtag xV">V</span>. The law caps annual employer rate increases at 1.2 percentage points <span class="xtag xV">V</span>. Each 1% of KPERS employer rate on county payroll is a cost your county levy carries; county payroll split is not yet traced <span class="xtag xQ">?</span>.</p>
+
+<h3>5. How it got here</h3>
+<ul>
+<li><b>2012 reform:</b> KPERS 3 (cash-balance plan) for new hires from 2015; higher KPERS 1 member rate from 2014; statutory employer rate increases <span class="xtag xV">V</span>.</li>
+<li><b>2016–17 shortfall:</b> the state skipped and delayed contributions during a budget crunch; reporting at the time put the added unfunded liability above $500 million <span class="xtag xV">V</span>.</li>
+<li><b>Catch-up payments:</b> $115M (2019, SB 9) to repay the 2016 delay; extra $51M, $56M, $82M (2018–19); $500M pension obligation bonds (2021); $1.125B (2022) <span class="xtag xV">V</span>. No additional employer contributions were made in 2025 <span class="xtag xV">V</span>.</li>
+<li><b>Assumed return lowered:</b> from 7.75% to 7.0%, which raised the stated liability <span class="xtag xV">V</span>.</li>
+<li>Seventh straight year of full actuarial employer contributions as of the 2024 valuation <span class="xtag xV">V</span>.</li>
+</ul>
+
+<h3>6. Risks the actuary flags</h3>
+<ul>
+<li>Funded ratio "will continue to be heavily dependent on actual investment returns." A $1.05B deferred investment gain is still to be phased in over four years; returns below 7% would erase it <span class="xtag xV">V</span>.</li>
+<li>2025 liability loss of $222M, mostly from salaries rising faster than assumed; judges' pay rose over 25% against a 4% assumption <span class="xtag xV">V</span>.</li>
+<li>Different return figures: KPERS reports 13.4% for 2025; the actuary's report shows a 12.9% market return and 7.1% on the smoothed actuarial value. These measure different things (fees, timing, smoothing); the exact reconciliation is not shown <span class="xtag xQ">?</span>.</li>
+<li>No cost-of-living raise is built in. Any future COLA would add cost <span class="xtag xV">V</span>.</li>
+</ul>
+
+<h3>7. In the news</h3>
+<table><tr><th>Date</th><th>Source</th><th>What it said</th></tr>
+<tr><td>Oct 30, 2026</td><td>KPERS</td><td>Annual employer conference in Manhattan; about 300 employer contacts attended <span class="xtag xV">V</span>.</td></tr>
+<tr><td>Oct 13, 2026</td><td>Alternatives Watch</td><td>KPERS board planning session on artificial-intelligence and data-center investments <span class="xtag xV">V</span>.</td></tr>
+<tr><td>Jul 16, 2026</td><td>KPERS actuary</td><td>2025 valuation: 74.9% funded, $10.0B gap, "holding steady" <span class="xtag xV">V</span>.</td></tr>
+<tr><td>May 2026</td><td>KPERS board minutes</td><td>Quarterly return −1.4%; fiscal year to date +5.0%, below the 7% pace <span class="xtag xV">V</span>.</td></tr>
+<tr><td>Apr 28, 2026</td><td>The Sentinel (Kansas Policy Institute)</td><td>5,170 KPERS "millionaires" (retirees whose lifetime benefits will top $1 million), up 412; 2,275 from cities and counties and 1,538 from school districts <span class="xtag xV">V</span>.</td></tr>
+<tr><td>Apr 11, 2026</td><td>Kansas Legislature / KPERS</td><td>Session ended; only one KPERS bill became law, SB 435 (omnibus: administration, board and ethics changes) <span class="xtag xV">V</span>. HB 2500 / SB 500 (COLA Commission to recommend a retiree raise by Dec 1, 2026) did not pass as a standalone bill; whether any part was folded into SB 435 is unconfirmed <span class="xtag xQ">?</span>. Earlier COLA bills (SB 238, a $136.4M appropriation; HB 2380 for retirees 85+) died <span class="xtag xV">V</span>.</td></tr>
+<tr><td>Jan 22, 2026</td><td>House and Senate pension committees</td><td>Executive Director Alan Conroy: trust fund about $30.8–31B, funded ratio "holding steady at 75%" <span class="xtag xV">V</span>.</td></tr>
+<tr><td>Sep 12, 2023</td><td>KCUR</td><td>About 90% of KPERS retirees have never received a permanent cost-of-living adjustment <span class="xtag xV">V</span>.</td></tr>
+</table>
+
+<h3>8. What it means for you</h3>
+<div class="xrb"><div class="xr"><b>Red team (critics).</b> A $10B gap is about $3,400 for every Kansan <span class="xtag xC">C</span> (≈ 2.94M people <span class="xtag xQ">?</span>). Promises are guaranteed by law but the money depends on markets, so taxpayers carry the risk. Lowering the assumed return to 7% was right; some analysts argue 6% or lower is still more realistic, which would show a larger gap. The Sentinel's "millionaires" count argues KPERS 1 and 2 benefits are generous compared with private-sector retirement.</div>
+<div class="xb"><b>Blue team (defenders).</b> KPERS has paid its full required contributions for seven years, cut new-hire costs with KPERS 3, beat its 7% target over 20 years and is on a closed schedule to pay off the gap (17-year periods set in the 2021 valuation for State/School and Local). Retirees have not had a COLA in decades, so benefits shrink in real terms every year. On Equable's scale, 75% funded is "fragile" (60–90%), not "distressed" (60% or less).</div></div>
+<div class="xcard xwarn"><b>Your bill.</b> Your property tax pays KPERS through the county (Local and KP&amp;F employer shares inside the county's mill levy) and the city of Wichita's own plans. USD 266 teachers' KPERS is paid by the state, not your school levy <span class="xtag xC">C</span>. Questions to ask the county: what share of the 2027 budget is KPERS and KP&amp;F, and how much would a 1-point rate change cost?</div>
+<p class="xnote">Sources: <a href="https://www.kspers.gov/valuationreport123125.pdf">KPERS valuation report as of Dec 31, 2025</a> · <a href="https://www.kspers.gov/actuarialvaluation">KPERS valuation summary</a> · <a href="https://www.kspers.gov/about/funding">KPERS funding</a> · <a href="https://www.kspers.gov/about/investments">KPERS investments</a> · <a href="https://www.kspers.gov/annualreport2025.pdf">KPERS 2025 annual report</a> · <a href="https://budget.kansas.gov/wp-content/uploads/365-KPERS-Budget-Review-Narrative-FY-2027.pdf">KPERS FY2027 budget narrative</a> · <a href="https://www.kspers.gov/about/legislationtracker">KPERS legislation tracker</a> · <a href="https://www.kspers.gov/billslist">KPERS bill list</a> · <a href="https://www.kslegislature.gov/li/b2025_26/measures/documents/fisc_note_hb2500_00_0000.pdf">HB 2500 fiscal note</a> · <a href="https://sentinelksmo.org/?p=29703">The Sentinel, Apr 28, 2026</a> · <a href="https://www.alternativeswatch.com/2026/10/13/kansas-pension-kpers-ai-investments-data-centers/">Alternatives Watch, Oct 13, 2026</a> · <a href="https://www.kcur.org/news/2023-09-12/this-kansas-teacher-retired-23-years-ago-and-her-pension-payment-is-frozen-in-time">KCUR, Sep 12, 2023</a> · <a href="https://equable.org/pension-plan-funded-ratio-rankings-2026/">Equable 2026 rankings</a> · <a href="https://cpo.soar.com/articles/7340809/Kansas/KPERS-tells-committee-trust-fund-grew-to-about-308-billion-reports-strong-returns-and-74-funded-ratio">Jan 22, 2026 committee summary</a></p>
+</div></template>
+<template id="src-pt_teach"><div class="ptx" id="t-teach">
+<style>#t-teach{max-width:1080px}#t-teach p{line-height:1.55}#t-teach h3{margin-top:22px;border-bottom:2px solid var(--blueT);padding-bottom:4px}</style>
+<h2>USD 266 teacher pay, by the month</h2>
+<p class="xnote">Maize USD 266 payroll for the 2025–26 school year (July 2025–June 2026), 703 people listed as "Teacher." Source: payroll records obtained under the Kansas Open Records Act and posted by KansasOpenGov (updated Nov 13, 2026; read Nov 30, 2026). Total pay includes salary plus supplemental pay (coaching, sponsoring, summer school, extended days); <b>health insurance and KPERS are not included</b> <span class="xtag xV">V</span>.</p>
+
+<div class="xcard"><b>Why three "monthly" numbers.</b> The 2026–27 USD 266 negotiated agreement limits returning teachers to <b>185 contract days</b> (new teachers 189) and pays them in <b>24 semi-monthly checks</b>, so the paycheck is spread over 12 months even though the work is not <span class="xtag xV">V</span>. A full-time year-round job is about 260 workdays, or 21.7 a month. 185 days is about <b>8.5 months of work</b> <span class="xtag xC">C</span>.
+<ul style="margin:6px 0 0 18px">
+<li><b>Per paycheck month</b> = annual ÷ 12 (what lands in the bank each month).</li>
+<li><b>Per month worked</b> = annual ÷ 8.5 (what a month on the job actually pays). This is the fair comparison with a 12-month job.</li>
+<li><b>Daily rate</b> = annual ÷ 185 (the agreement's own method for extra days) <span class="xtag xV">V</span>.</li></ul></div>
+
+<div class="xtiles">
+<div class="xtile"><div class="xk">Middle teacher, per year</div><div class="xv">$63,819</div><div class="xs">Median, 2025–26 <span class="xtag xV">V</span></div></div>
+<div class="xtile"><div class="xk">Per paycheck month</div><div class="xv">$5,318</div><div class="xs">÷ 12 <span class="xtag xC">C</span></div></div>
+<div class="xtile xdue"><div class="xk">Per month worked</div><div class="xv">$7,474</div><div class="xs">÷ 8.5 months (185 days) <span class="xtag xC">C</span></div></div>
+<div class="xtile"><div class="xk">Daily rate</div><div class="xv">$345</div><div class="xs">÷ 185 days · year-round equivalent ≈ $89,700 <span class="xtag xC">C</span></div></div>
+</div>
+
+<h3>1. Where the 703 teachers fall</h3>
+<table><tr><th>Measure</th><th class="xn">Per year</th><th class="xn">Per paycheck month</th><th class="xn">Per month worked</th><th class="xn">Per day</th></tr>
+<tr><td>10th percentile</td><td class="xn">$50,080</td><td class="xn">$4,173</td><td class="xn"><b>$5,865</b></td><td class="xn">$271</td></tr>
+<tr><td>25th percentile</td><td class="xn">$55,635</td><td class="xn">$4,636</td><td class="xn"><b>$6,516</b></td><td class="xn">$301</td></tr>
+<tr><td>Median (middle teacher)</td><td class="xn">$63,819</td><td class="xn">$5,318</td><td class="xn"><b>$7,474</b></td><td class="xn">$345</td></tr>
+<tr><td>Average</td><td class="xn">$64,904</td><td class="xn">$5,409</td><td class="xn"><b>$7,601</b></td><td class="xn">$351</td></tr>
+<tr><td>75th percentile</td><td class="xn">$74,955</td><td class="xn">$6,246</td><td class="xn"><b>$8,779</b></td><td class="xn">$405</td></tr>
+<tr><td>90th percentile</td><td class="xn">$83,957</td><td class="xn">$6,996</td><td class="xn"><b>$9,833</b></td><td class="xn">$454</td></tr>
+<tr><td>Highest</td><td class="xn">$122,826</td><td class="xn">$10,236</td><td class="xn"><b>$14,385</b></td><td class="xn">$664</td></tr></table>
+<table><tr><th>Annual pay band</th><th class="xn">Teachers</th><th style="width:30%">Share</th><th class="xn">Midpoint per paycheck month</th><th class="xn">Midpoint per month worked</th></tr>
+<tr><td>Under $45,000 (part-year or part-time)</td><td class="xn">36</td><td><div class="xtrack" style="height:16px"><div class="xfill xf1" style="width:17%"></div></div></td><td class="xn">—</td><td class="xn">—</td></tr>
+<tr><td>$45,000–$54,999</td><td class="xn">127</td><td><div class="xtrack" style="height:16px"><div class="xfill xf1" style="width:59%"></div></div></td><td class="xn">$4,167</td><td class="xn"><b>$5,856</b></td></tr>
+<tr><td>$55,000–$64,999</td><td class="xn">214</td><td><div class="xtrack" style="height:16px"><div class="xfill xf1" style="width:100%"></div></div></td><td class="xn">$5,000</td><td class="xn"><b>$7,027</b></td></tr>
+<tr><td>$65,000–$74,999</td><td class="xn">151</td><td><div class="xtrack" style="height:16px"><div class="xfill xf1" style="width:71%"></div></div></td><td class="xn">$5,833</td><td class="xn"><b>$8,198</b></td></tr>
+<tr><td>$75,000–$84,999</td><td class="xn">112</td><td><div class="xtrack" style="height:16px"><div class="xfill xf1" style="width:52%"></div></div></td><td class="xn">$6,667</td><td class="xn"><b>$9,369</b></td></tr>
+<tr><td>$85,000–$94,999</td><td class="xn">52</td><td><div class="xtrack" style="height:16px"><div class="xfill xf1" style="width:24%"></div></div></td><td class="xn">$7,500</td><td class="xn"><b>$10,541</b></td></tr>
+<tr><td>$95,000 and up</td><td class="xn">11</td><td><div class="xtrack" style="height:16px"><div class="xfill xf1" style="width:5%"></div></div></td><td class="xn">—</td><td class="xn">—</td></tr>
+</table>
+<p class="xnote">Total payroll for these 703: <b>$45,627,524</b> <span class="xtag xV">V</span>. The prior year (2024–25) list had 613 teachers, median $60,703, average $62,292 <span class="xtag xV">V</span>; the median rose about 5.1% <span class="xtag xC">C</span>. The jump in headcount may be real hiring or a change in how the district coded positions <span class="xtag xQ">?</span>. For comparison, the statewide average contracted salary for 2025–26 is $63,361 ($74,959 with supplemental pay and benefits) <span class="xtag xV">V</span>.</p>
+
+<h3>2. Top 25 teachers by total pay</h3>
+<table><tr><th class="xn">#</th><th>Name</th><th class="xn">Per year</th><th class="xn">Per paycheck month</th><th class="xn">Per month worked</th><th class="xn">Per day</th></tr>
+<tr><td class="xn">1</td><td>John Anderson</td><td class="xn">$122,826</td><td class="xn">$10,236</td><td class="xn"><b>$14,385</b></td><td class="xn">$664</td></tr>
+<tr><td class="xn">2</td><td>Brent Pfeifer</td><td class="xn">$122,320</td><td class="xn">$10,193</td><td class="xn"><b>$14,326</b></td><td class="xn">$661</td></tr>
+<tr><td class="xn">3</td><td>Matthew Kerr</td><td class="xn">$107,084</td><td class="xn">$8,924</td><td class="xn"><b>$12,541</b></td><td class="xn">$579</td></tr>
+<tr><td class="xn">4</td><td>Amber Coker</td><td class="xn">$102,236</td><td class="xn">$8,520</td><td class="xn"><b>$11,974</b></td><td class="xn">$553</td></tr>
+<tr><td class="xn">5</td><td>Rockne Helm</td><td class="xn">$102,173</td><td class="xn">$8,514</td><td class="xn"><b>$11,966</b></td><td class="xn">$552</td></tr>
+<tr><td class="xn">6</td><td>Ashley Fryer</td><td class="xn">$100,174</td><td class="xn">$8,348</td><td class="xn"><b>$11,732</b></td><td class="xn">$541</td></tr>
+<tr><td class="xn">7</td><td>Alejandra Prendes</td><td class="xn">$99,604</td><td class="xn">$8,300</td><td class="xn"><b>$11,665</b></td><td class="xn">$538</td></tr>
+<tr><td class="xn">8</td><td>Randall VandenHoek</td><td class="xn">$99,096</td><td class="xn">$8,258</td><td class="xn"><b>$11,606</b></td><td class="xn">$536</td></tr>
+<tr><td class="xn">9</td><td>Kevin Frye</td><td class="xn">$97,629</td><td class="xn">$8,136</td><td class="xn"><b>$11,434</b></td><td class="xn">$528</td></tr>
+<tr><td class="xn">10</td><td>Christopher Grill</td><td class="xn">$96,485</td><td class="xn">$8,040</td><td class="xn"><b>$11,300</b></td><td class="xn">$522</td></tr>
+<tr><td class="xn">11</td><td>Kristin Rohlman</td><td class="xn">$96,036</td><td class="xn">$8,003</td><td class="xn"><b>$11,247</b></td><td class="xn">$519</td></tr>
+<tr><td class="xn">12</td><td>Inshin Kim</td><td class="xn">$94,848</td><td class="xn">$7,904</td><td class="xn"><b>$11,108</b></td><td class="xn">$513</td></tr>
+<tr><td class="xn">13</td><td>Janie Topel</td><td class="xn">$94,681</td><td class="xn">$7,890</td><td class="xn"><b>$11,089</b></td><td class="xn">$512</td></tr>
+<tr><td class="xn">14</td><td>Greta Black</td><td class="xn">$94,678</td><td class="xn">$7,890</td><td class="xn"><b>$11,088</b></td><td class="xn">$512</td></tr>
+<tr><td class="xn">15</td><td>Kristine King</td><td class="xn">$94,135</td><td class="xn">$7,845</td><td class="xn"><b>$11,025</b></td><td class="xn">$509</td></tr>
+<tr><td class="xn">16</td><td>Warren Rankins</td><td class="xn">$93,359</td><td class="xn">$7,780</td><td class="xn"><b>$10,934</b></td><td class="xn">$505</td></tr>
+<tr><td class="xn">17</td><td>Stephanie Harrod</td><td class="xn">$93,166</td><td class="xn">$7,764</td><td class="xn"><b>$10,911</b></td><td class="xn">$504</td></tr>
+<tr><td class="xn">18</td><td>LeAnne Bryant</td><td class="xn">$93,088</td><td class="xn">$7,757</td><td class="xn"><b>$10,902</b></td><td class="xn">$503</td></tr>
+<tr><td class="xn">19</td><td>Jody Bures-Helton</td><td class="xn">$92,798</td><td class="xn">$7,733</td><td class="xn"><b>$10,868</b></td><td class="xn">$502</td></tr>
+<tr><td class="xn">20</td><td>Kristy Smith</td><td class="xn">$92,700</td><td class="xn">$7,725</td><td class="xn"><b>$10,857</b></td><td class="xn">$501</td></tr>
+<tr><td class="xn">21</td><td>Jeremy Scheufler</td><td class="xn">$92,444</td><td class="xn">$7,704</td><td class="xn"><b>$10,827</b></td><td class="xn">$500</td></tr>
+<tr><td class="xn">22</td><td>Jennifer Bailey</td><td class="xn">$92,222</td><td class="xn">$7,685</td><td class="xn"><b>$10,801</b></td><td class="xn">$498</td></tr>
+<tr><td class="xn">23</td><td>Megan Patterson</td><td class="xn">$92,163</td><td class="xn">$7,680</td><td class="xn"><b>$10,794</b></td><td class="xn">$498</td></tr>
+<tr><td class="xn">24</td><td>Chad Christensen</td><td class="xn">$91,976</td><td class="xn">$7,665</td><td class="xn"><b>$10,772</b></td><td class="xn">$497</td></tr>
+<tr><td class="xn">25</td><td>Catherine Pierce</td><td class="xn">$91,741</td><td class="xn">$7,645</td><td class="xn"><b>$10,744</b></td><td class="xn">$496</td></tr></table>
+<p class="xnote">Top earners usually combine long service, graduate credit and supplemental contracts (head coach, department lead, extended days). Payroll does not split base from supplemental, so the daily rate for these names overstates the classroom rate <span class="xtag xQ">?</span>. The full list of 703 is public at KansasOpenGov (filter Year 2026, USD 266, Position Teacher).</p>
+
+<div class="xrb"><div class="xr"><b>Red team.</b> "Per month worked" makes teaching look richer than it feels: teachers grade and plan on evenings and in summer, and many pay for classroom supplies. A union would say the 185-day count understates real hours.</div>
+<div class="xb"><b>Blue team.</b> The year-round equivalent (≈ $89,700 for the median) plus board-paid health ($460–$706 a month) and KPERS is the fair cost to taxpayers. Your LOB and capital outlay levies fund a share of these salaries <span class="xtag xC">C</span>.</div></div>
+<p class="xnote">Sources: <a href="https://kansasopengov.org/databank/district-payroll/">KansasOpenGov district payroll</a> · <a href="https://resources.finalsite.net/images/v1781113195/usd266com/by9snybadag4kgoii2j3/2026-27NegotiatedAgreement.pdf">USD 266 2026–27 negotiated agreement</a> (Sec. 4.1 contract days, 10.10 pay schedule, 11.5 health) · <a href="https://www.ksde.gov/Portals/0/School%20Finance/reports_and_publications/Salaries/Teacher%20Salary%20Intro%202025-2026.pdf">KSDE Teacher Salaries 2025–26</a>. Note: the 2025–26 contract-day count is assumed equal to 2026–27 <span class="xtag xQ">?</span>.</p>
+</div></template>
+<template id="src-pt_past"><div class="ptx" id="t-past">
+<h2>Past years (county records)</h2>
+<p class="xnote">From the Sedgwick County property tax site, PIN 00987650, read 2026-11-30 5:25 PM by Claude in your browser pane. All figures <span class="xtag xV">V</span> from the county site unless marked <span class="xtag xC">C</span>.</p>
+<div class="xtiles">
+<div class="xtile"><div class="xk">Paid since 2005 (21 tax years)</div><div class="xv">$38,516.88</div><div class="xs"><span class="xtag xC">C</span> sum of every payment, 2005–2025</div></div>
+<div class="xtile"><div class="xk">General tax, 2017 → 2026</div><div class="xv">+48.0%</div><div class="xs"><span class="xtag xC">C</span> $1,705.32 → $2,523.75</div></div>
+<div class="xtile"><div class="xk">Appraised value, 2017 → 2026</div><div class="xv">+59.3%</div><div class="xs"><span class="xtag xC">C</span> $122,700 → $195,420</div></div>
+<div class="xtile"><div class="xk">Mill rate, 2017 → 2026</div><div class="xv">−3.3%</div><div class="xs"><span class="xtag xC">C</span> 124.110 → 119.977</div></div>
+</div>
+<div class="xcard"><b>The pattern:</b> mill rates barely moved in ten years. Your tax rose because the appraised value rose. Rates stayed flat while values climbed, so the bill climbed with them <span class="xtag xC">C</span>. Since 2005 the general tax is up 80.7% ($1,396.88 → $2,523.75) <span class="xtag xC">C</span>.</div>
+<div class="xcard"><b>The $3.18 left from 2025, explained:</b> your two 2025 payments covered $2,650.37 of the $2,652.37 general tax, leaving $2.00 short. The county then added $0.15 interest and a $1.00 fee, for a $3.15 balance <span class="xtag xC">C</span>. Your bill shows $3.18. The extra $0.03 is probably more interest since then (UNVERIFIED).</div>
+<div class="xcard"><b>Late once:</b> in 2022 the first half was paid Dec 22, after the due date, and carried $8.34 interest (plus $0.18 in March 2023) <span class="xtag xV">V</span>. Every other year was paid on time.</div>
+<h3>General tax by year</h3><p class="xnote">2017–2026 as billed <span class="xtag xV">V</span>. 2005–2016 are your payments added up by tax year <span class="xtag xC">C</span>, since the county's billing table starts at 2017.</p>
+<div class="xbar"><span>2026 (billed, unpaid)</span><div class="xtrack"><div class="xfill xf2" style="width:93.5%"></div></div><span class="xn">$2,523.75</span></div><div class="xbar"><span>2025</span><div class="xtrack"><div class="xfill xf1" style="width:98.2%"></div></div><span class="xn">$2,652.37</span></div><div class="xbar"><span>2024</span><div class="xtrack"><div class="xfill xf1" style="width:90.3%"></div></div><span class="xn">$2,438.13</span></div><div class="xbar"><span>2023</span><div class="xtrack"><div class="xfill xf1" style="width:82.2%"></div></div><span class="xn">$2,218.58</span></div><div class="xbar"><span>2022</span><div class="xtrack"><div class="xfill xf1" style="width:82.6%"></div></div><span class="xn">$2,231.38</span></div><div class="xbar"><span>2021</span><div class="xtrack"><div class="xfill xf1" style="width:76.4%"></div></div><span class="xn">$2,062.76</span></div><div class="xbar"><span>2020</span><div class="xtrack"><div class="xfill xf1" style="width:73.0%"></div></div><span class="xn">$1,970.12</span></div><div class="xbar"><span>2019</span><div class="xtrack"><div class="xfill xf1" style="width:68.1%"></div></div><span class="xn">$1,837.92</span></div><div class="xbar"><span>2018</span><div class="xtrack"><div class="xfill xf1" style="width:66.0%"></div></div><span class="xn">$1,781.56</span></div><div class="xbar"><span>2017</span><div class="xtrack"><div class="xfill xf1" style="width:63.2%"></div></div><span class="xn">$1,705.32</span></div><div class="xbar"><span>2016</span><div class="xtrack"><div class="xfill xf1" style="width:63.2%"></div></div><span class="xn">$1,705.18</span></div><div class="xbar"><span>2015</span><div class="xtrack"><div class="xfill xf1" style="width:62.4%"></div></div><span class="xn">$1,685.25</span></div><div class="xbar"><span>2014</span><div class="xtrack"><div class="xfill xf1" style="width:61.5%"></div></div><span class="xn">$1,660.60</span></div><div class="xbar"><span>2013</span><div class="xtrack"><div class="xfill xf1" style="width:62.1%"></div></div><span class="xn">$1,676.13</span></div><div class="xbar"><span>2012</span><div class="xtrack"><div class="xfill xf1" style="width:60.7%"></div></div><span class="xn">$1,640.19</span></div><div class="xbar"><span>2011</span><div class="xtrack"><div class="xfill xf1" style="width:62.2%"></div></div><span class="xn">$1,678.88</span></div><div class="xbar"><span>2010</span><div class="xtrack"><div class="xfill xf1" style="width:59.5%"></div></div><span class="xn">$1,605.54</span></div><div class="xbar"><span>2009</span><div class="xtrack"><div class="xfill xf1" style="width:58.4%"></div></div><span class="xn">$1,576.76</span></div><div class="xbar"><span>2008</span><div class="xtrack"><div class="xfill xf1" style="width:57.4%"></div></div><span class="xn">$1,549.97</span></div><div class="xbar"><span>2007</span><div class="xtrack"><div class="xfill xf1" style="width:56.3%"></div></div><span class="xn">$1,518.87</span></div><div class="xbar"><span>2006</span><div class="xtrack"><div class="xfill xf1" style="width:54.1%"></div></div><span class="xn">$1,460.26</span></div><div class="xbar"><span>2005</span><div class="xtrack"><div class="xfill xf1" style="width:51.7%"></div></div><span class="xn">$1,396.88</span></div>
+<h3>Values, rates and bills, 2017–2026</h3>
+<table><tr><th>Year</th><th class="xn">Appraised</th><th class="xn">Assessed (11.5%)</th><th class="xn">Mills</th><th class="xn">General tax</th><th class="xn">Specials</th><th class="xn">Interest + fees</th><th class="xn">Total billed</th><th class="xn">Paid</th><th class="xn">Balance</th></tr><tr><td>2026</td><td class="xn">$195,420</td><td class="xn">22,473</td><td class="xn">119.977</td><td class="xn">$2,523.75</td><td class="xn">$4.00</td><td class="xn">$0.00</td><td class="xn">$2,527.75</td><td class="xn">$0.00</td><td class="xn">$2,527.75</td></tr><tr><td>2025</td><td class="xn">$201,200</td><td class="xn">23,138</td><td class="xn">122.088</td><td class="xn">$2,652.37</td><td class="xn">$4.00</td><td class="xn">$1.15</td><td class="xn">$2,657.52</td><td class="xn">$2,654.37</td><td class="xn">$3.15</td></tr><tr><td>2024</td><td class="xn">$182,900</td><td class="xn">21,034</td><td class="xn">124.116</td><td class="xn">$2,438.13</td><td class="xn">$5.00</td><td class="xn">$0.00</td><td class="xn">$2,443.13</td><td class="xn">$2,443.13</td><td class="xn">$0.00</td></tr><tr><td>2023</td><td class="xn">$161,900</td><td class="xn">18,619</td><td class="xn">124.351</td><td class="xn">$2,218.58</td><td class="xn">$8.38</td><td class="xn">$0.00</td><td class="xn">$2,226.96</td><td class="xn">$2,226.96</td><td class="xn">$0.00</td></tr><tr><td>2022</td><td class="xn">$161,900</td><td class="xn">18,619</td><td class="xn">124.785</td><td class="xn">$2,231.38</td><td class="xn">$8.38</td><td class="xn">$8.52</td><td class="xn">$2,248.28</td><td class="xn">$2,248.28</td><td class="xn">$0.00</td></tr><tr><td>2021</td><td class="xn">$148,500</td><td class="xn">17,078</td><td class="xn">123.478</td><td class="xn">$2,062.76</td><td class="xn">$7.90</td><td class="xn">$0.00</td><td class="xn">$2,070.66</td><td class="xn">$2,070.66</td><td class="xn">$0.00</td></tr><tr><td>2020</td><td class="xn">$142,000</td><td class="xn">16,331</td><td class="xn">123.454</td><td class="xn">$1,970.12</td><td class="xn">$7.80</td><td class="xn">$0.00</td><td class="xn">$1,977.92</td><td class="xn">$1,977.92</td><td class="xn">$0.00</td></tr><tr><td>2019</td><td class="xn">$132,700</td><td class="xn">15,261</td><td class="xn">123.447</td><td class="xn">$1,837.92</td><td class="xn">$7.80</td><td class="xn">$0.00</td><td class="xn">$1,845.72</td><td class="xn">$1,845.72</td><td class="xn">$0.00</td></tr><tr><td>2018</td><td class="xn">$128,800</td><td class="xn">14,813</td><td class="xn">123.375</td><td class="xn">$1,781.56</td><td class="xn">$5.88</td><td class="xn">$0.00</td><td class="xn">$1,787.44</td><td class="xn">$1,787.44</td><td class="xn">$0.00</td></tr><tr><td>2017</td><td class="xn">$122,700</td><td class="xn">14,111</td><td class="xn">124.110</td><td class="xn">$1,705.32</td><td class="xn">$5.88</td><td class="xn">$0.00</td><td class="xn">$1,711.20</td><td class="xn">$1,711.20</td><td class="xn">$0.00</td></tr></table>
+<p class="xnote">Assessed value is 11.5% of appraised every year (Kansas residential rate) <span class="xtag xC">C</span>. General tax is less than assessed × mills because of the residential exemption on the 20-mill statewide school levy (2026: $172.50 less) <span class="xtag xC">C</span>. 2005–2007 carried a special assessment of about $116 a year that ended after 2007 <span class="xtag xV">V</span>; what it was for is <span class="xtag xQ">?</span>.</p>
+<details><summary><b>Every payment, 2005–2025</b> (44 rows)</summary>
+<table><tr><th>Tax year</th><th>Paid on</th><th class="xn">Amount</th></tr><tr><td>2025</td><td>12/29/2025</td><td class="xn">$1,326.18</td></tr><tr><td>2025</td><td>12/7/2025</td><td class="xn">$1,328.19</td></tr><tr><td>2024</td><td>4/10/2025</td><td class="xn">$1,221.13</td></tr><tr><td>2024</td><td>12/19/2024</td><td class="xn">$1,222.00</td></tr><tr><td>2023</td><td>4/4/2024</td><td class="xn">$556.48</td></tr><tr><td>2023</td><td>3/28/2024</td><td class="xn">$557.00</td></tr><tr><td>2023</td><td>12/7/2023</td><td class="xn">$1,113.48</td></tr><tr><td>2022</td><td>4/5/2023</td><td class="xn">$466.06</td></tr><tr><td>2022</td><td>3/29/2023</td><td class="xn">$333.34</td></tr><tr><td>2022</td><td>3/16/2023</td><td class="xn">$129.00</td></tr><tr><td>2022</td><td>3/2/2023</td><td class="xn">$200.00 (incl. $0.18 interest)</td></tr><tr><td>2022</td><td>12/22/2022</td><td class="xn">$1,119.88 (incl. $8.34 interest)</td></tr><tr><td>2021</td><td>12/17/2021</td><td class="xn">$2,070.66</td></tr><tr><td>2020</td><td>12/4/2020</td><td class="xn">$1,977.92</td></tr><tr><td>2019</td><td>4/15/2020</td><td class="xn">$922.86</td></tr><tr><td>2019</td><td>12/18/2019</td><td class="xn">$922.86</td></tr><tr><td>2018</td><td>4/5/2019</td><td class="xn">$893.72</td></tr><tr><td>2018</td><td>12/13/2018</td><td class="xn">$893.72</td></tr><tr><td>2017</td><td>4/18/2018</td><td class="xn">$855.60</td></tr><tr><td>2017</td><td>12/19/2017</td><td class="xn">$855.60</td></tr><tr><td>2016</td><td>4/17/2017</td><td class="xn">$855.03</td></tr><tr><td>2016</td><td>12/20/2016</td><td class="xn">$855.03</td></tr><tr><td>2015</td><td>4/27/2016</td><td class="xn">$845.06</td></tr><tr><td>2015</td><td>12/21/2015</td><td class="xn">$845.07</td></tr><tr><td>2014</td><td>4/23/2015</td><td class="xn">$833.54</td></tr><tr><td>2014</td><td>12/12/2014</td><td class="xn">$833.54</td></tr><tr><td>2013</td><td>4/25/2014</td><td class="xn">$841.30</td></tr><tr><td>2013</td><td>12/18/2013</td><td class="xn">$841.31</td></tr><tr><td>2012</td><td>4/20/2013</td><td class="xn">$822.94</td></tr><tr><td>2012</td><td>12/17/2012</td><td class="xn">$822.95</td></tr><tr><td>2011</td><td>4/25/2012</td><td class="xn">$842.29</td></tr><tr><td>2011</td><td>12/19/2011</td><td class="xn">$842.29</td></tr><tr><td>2010</td><td>4/29/2011</td><td class="xn">$805.62</td></tr><tr><td>2010</td><td>12/20/2010</td><td class="xn">$805.62</td></tr><tr><td>2009</td><td>4/29/2010</td><td class="xn">$790.40</td></tr><tr><td>2009</td><td>12/14/2009</td><td class="xn">$790.40</td></tr><tr><td>2008</td><td>4/28/2009</td><td class="xn">$777.01</td></tr><tr><td>2008</td><td>12/10/2008</td><td class="xn">$777.00</td></tr><tr><td>2007</td><td>4/29/2008</td><td class="xn">$817.61</td></tr><tr><td>2007</td><td>12/20/2007</td><td class="xn">$817.60 (+ $0.01)</td></tr><tr><td>2006</td><td>4/25/2007</td><td class="xn">$788.26</td></tr><tr><td>2006</td><td>12/14/2006</td><td class="xn">$788.25 (+ $0.01)</td></tr><tr><td>2005</td><td>4/26/2006</td><td class="xn">$756.53</td></tr><tr><td>2005</td><td>12/20/2005</td><td class="xn">$756.52 (+ $0.01)</td></tr></table></details>
+<h3>County pages (saved)</h3>
+<ul class="xfiles">
+<li>Your property's reports page (PIN 00987650) (link removed on the sample page)</li>
+<li>Tax billings and authorities (link removed on the sample page) · Appraisals and assessments (link removed on the sample page) · Transactions (link removed on the sample page)</li>
+<li><a href="https://www.sedgwickcounty.org/appraiser/final-value-section-explanation/">Final Value Section Explanation</a> · <a href="https://www.sedgwickcounty.org/appraiser/property-record-card-code/">Property Record Card Code Descriptions</a></li>
+</ul>
+<p class="xnote">Not in PR #8 yet. Say the word and this history goes into the record.</p>
+</div><div class="ptx" id="t-pay">
+<h2>Paying it</h2>
+<table>
+<tr><th>Item</th><th>Detail</th><th>Label</th></tr>
+<tr><td>Ways to pay</td><td>Online at sedgwickcounty.org/treasurer · phone 1-833-303-6683 · in person at 100 N. Broadway, Suite 100</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Credit card fee</td><td>2.19% on all card payments: a provider surcharge, not a tax. About $55.36 on the full amount. Cards no longer accepted by mail.</td><td><span class="xtag xV">V</span> / <span class="xtag xC">C</span></td></tr>
+<tr><td>Late</td><td>Interest and penalty plus applicable fees</td><td><span class="xtag xV">V</span></td></tr>
+<tr><td>Second half</td><td>Not printed. May 10 by K.S.A. 79-2004; confirm for 2027.</td><td><span class="xtag xQ">?</span></td></tr>
+</table>
+<h3>Your plan (as you stated it)</h3>
+<div class="xcard">Pay at least the minimum half ($1,267.06) by Dec 21, 2026, then set aside one-third of the remaining $1,263.87 at a time until paid <span class="xtag xC">C</span>. Nothing has been paid. The payment confirmation gets logged in this record when it happens.</div>
+</div></template>
+<script>(function(){['pt_paper','pt_bill','pt_ballot','pt_map','pt_budget','pt_pay','pt_kpers','pt_teach','pt_past'].forEach(function(k){var t=document.getElementById('src-'+k),el=document.getElementById('p-'+k);if(t&&el){el.innerHTML='';el.appendChild(t.content.cloneNode(true));}});})();</script>
 </body></html>
