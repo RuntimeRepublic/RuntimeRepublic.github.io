@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGCL full plan vs today: a sample member | Runtime Republic</title>
+<meta name="description" content="One fictional Kansas retiree's taxes today compared with the AGCL plan: all levels of government, Rule of 72 accounts, Social Security in gold, compliance costs and waste.">
+<style>
+:root{--ink:#1d2430;--muted:#5b6575;--line:#d9dee6;--bg:#f6f7f9;--card:#fff;--blue:#2b5fa8;--orange:#c8691c;--gray:#8a94a3}
+@media (prefers-color-scheme:dark){:root{--ink:#e7ebf1;--muted:#a3adbb;--line:#333b47;--bg:#14181e;--card:#1c222a;--blue:#6fa0e6;--orange:#e89a55;--gray:#7d8796}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--blue)}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}.sub{color:var(--muted);font-size:13px}
+.banner{border:2px dashed var(--orange);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+.tabs button{font:inherit;font-size:13.5px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{border-color:var(--blue);border-width:2px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:720px){.grid3,.grid2{grid-template-columns:1fr}}
+.big{font-size:27px;font-weight:700}.k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.col{border:1px solid var(--line);border-radius:10px;padding:12px}.col.t{border-top:5px solid var(--gray)}.col.a{border-top:5px solid var(--blue)}.col.g{border-top:5px dashed var(--orange)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--muted);font-weight:600;position:sticky;top:44px;background:var(--card)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}tr.lvl td{font-weight:600;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;border:1px solid var(--muted);border-radius:4px;color:var(--muted);margin-left:3px;vertical-align:1px}
+.bar{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:4px 0 2px}
+.seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden}
+.fed{background:repeating-linear-gradient(45deg,#2b5fa8 0 8px,#24508e 8px 16px)}.st{background:repeating-linear-gradient(0deg,#c8691c 0 6px,#a9580f 6px 12px)}
+.loc{background:repeating-linear-gradient(90deg,#5d6878 0 5px,#4a5361 5px 10px)}.hid{background:repeating-linear-gradient(135deg,#7b8494 0 3px,#3f4652 3px 6px)}.keep{background:transparent;color:var(--ink);font-weight:600}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.sw{display:inline-block;width:18px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.note{font-size:13px;color:var(--muted)}.callout{border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.rb p{margin:6px 0}ol li,ul li{margin:3px 0}
+footer{font-size:13px;color:var(--muted);margin:18px 0 8px}
+</style>
+</head>
+<body><div class="wrap">
+<p class="sub"><a href="../">← RuntimeRepublic.com</a></p>
+<h1>AGCL full plan vs today: one sample member</h1>
+<div class="sub">"Jordan" · single · age 67 · still working and drawing Social Security · lives in Kansas · one full year · updated Dec 3, 2026</div>
+<div class="banner"><b>Fictional data.</b> Jordan is made up. Every dollar figure for Jordan is invented to show how the math works. The national figures (compliance cost, improper payments, fraud, gold prices) come from the public sources listed on the last tab. This is a comparison of policy frameworks, not tax or legal advice. The employer's half of payroll tax is counted as tax Jordan pays.</div>
+
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="ov">Overview</button>
+<button role="tab" data-t="lv">By level</button>
+<button role="tab" data-t="r72">Rule of 72 Accounts</button>
+<button role="tab" data-t="ss">Social Security history</button>
+<button role="tab" data-t="cc">Compliance costs</button>
+<button role="tab" data-t="wfa">Waste, fraud &amp; abuse (NBBF)</button>
+<button role="tab" data-t="plan">AGCL 10 points</button>
+<button role="tab" data-t="rb">Red / blue team</button>
+</div>
+
+<section class="panel on" id="ov">
+<div class="card">
+<h2>Jordan's money in a year</h2>
+<p class="note">Total pay for work and benefits: wages $85,000 + employer's half of payroll tax $6,502 + Social Security $30,000 = <b>$121,502</b> <span class="tag">C</span>.</p>
+<div class="grid3">
+<div class="col t"><div class="k">Today</div><div class="big">$88,576</div><div>Jordan keeps · $7,381 a month</div><div class="note">Taxes <b>$32,926</b>, 27.1¢ of every $1, counting the employer's half.</div></div>
+<div class="col a"><div class="k">AGCL as written (Points 01 + 02)</div><div class="big">$115,148</div><div>Jordan keeps · $9,596 a month</div><div class="note">Taxes <b>$6,355</b>, 5.2¢ of every $1. Assumes the employer pays Jordan its $6,502 as wages once payroll tax ends.</div></div>
+<div class="col g"><div class="k">Difference</div><div class="big">+$26,572</div><div>a year · +$2,214 a month</div><div class="note">If the employer keeps its half instead: +$20,069.</div></div>
+</div>
+</div>
+<div class="card">
+<h2>What else the AGCL gives Jordan</h2>
+<div class="grid3">
+<div class="col"><div class="k">Social Security Gold Ledger (Point 04)</div><div class="big">225.13 oz</div><div>≈ $821,714 at $3,650/oz <span class="tag">C</span></div><div class="note">47 years of contributions converted to gold by year, minus benefits received so far.</div></div>
+<div class="col"><div class="k">Power of 72 Fund (Point 05.1)</div><div class="big">$394–$1,971</div><div>credited each year <span class="tag">C</span></div><div class="note">5% to 25% of federal tax paid goes to Jordan's own fund, which the Treasury must borrow from first.</div></div>
+<div class="col"><div class="k">Compliance and waste no longer funded</div><div class="big">$2,594 + $900</div><div>Jordan's share a year <span class="tag">E</span></div><div class="note">Tax compliance cost, plus improper payments. Fraud alone is $1,128–$2,522 and overlaps.</div></div>
+</div>
+</div>
+<div class="card callout"><b>Blue team:</b> there's only one class of taxpayers. Every taxpayer has the same opportunity to be taxed at any rate they choose, through what they choose to buy.</div>
+</section>
+
+<section class="panel" id="lv">
+<div class="card">
+<h2>Who raises it, by level of government (yearly, from Jordan)</h2>
+<div class="legend"><span><span class="sw fed"></span>Federal</span><span><span class="sw hid"></span>Employer's half (Jordan's)</span><span><span class="sw st"></span>State of Kansas</span><span><span class="sw loc"></span>Local</span><span>Blank = Jordan keeps</span></div>
+<div style="margin-top:8px"><b>Today</b>: $32,926 of $121,502
+<div class="bar"><div class="seg fed" style="width:15.50%">Fed</div><div class="seg hid" style="width:5.35%"></div><div class="seg st" style="width:4.26%">KS</div><div class="seg loc" style="width:1.99%"></div><div class="seg keep" style="width:72.90%">keep $88,576</div></div></div>
+<div style="margin-top:8px"><b>AGCL</b>: $6,355 of $121,502
+<div class="bar"><div class="seg fed" style="width:1.16%"></div><div class="seg st" style="width:2.58%"></div><div class="seg loc" style="width:1.50%"></div><div class="seg keep" style="width:94.77%">keep $115,148</div></div></div>
+<table style="margin-top:12px">
+<tr><th>Tax</th><th>Today</th><th>AGCL as written</th></tr>
+<tr class="lvl"><td>Federal</td><td>$25,337</td><td>$1,405</td></tr>
+<tr><td>Income tax on wages and 85% of Social Security <span class="tag">C</span></td><td>$12,312</td><td>$0</td></tr>
+<tr><td>Social Security and Medicare, Jordan's half (7.65%) <span class="tag">C</span></td><td>$6,502</td><td>$0</td></tr>
+<tr><td>Social Security and Medicare, employer's half (Jordan's tax) <span class="tag">C</span></td><td>$6,502</td><td>$0</td></tr>
+<tr><td>Federal phone fees</td><td>$20</td><td>$0</td></tr>
+<tr><td>H.R. 25: 23% on $26,400 of new goods and services ($7,886), minus $3,671 prebate = $4,215, split ⅓ each by Point 02 <span class="tag">C</span></td><td>—</td><td>$1,405</td></tr>
+<tr class="lvl"><td>State of Kansas</td><td>$5,175</td><td>$3,131</td></tr>
+<tr><td>Kansas income tax (Social Security already exempt) <span class="tag">C</span></td><td>$3,449</td><td>$0, required by Point 02</td></tr>
+<tr><td>Kansas sales tax 6.5% <span class="tag">C</span></td><td>$1,716</td><td>$1,716</td></tr>
+<tr><td>Kansas fees</td><td>$10</td><td>$10</td></tr>
+<tr><td>State share of the H.R. 25 pool (⅓) <span class="tag">C</span></td><td>—</td><td>$1,405</td></tr>
+<tr class="lvl"><td>Local (county, city, schools)</td><td>$2,414</td><td>$1,819</td></tr>
+<tr><td>Property tax: schools $1,000, city $540, county $460</td><td>$2,000</td><td>$0, required by Point 02</td></tr>
+<tr><td>Local sales tax 1% <span class="tag">C</span></td><td>$264</td><td>$264</td></tr>
+<tr><td>Franchise, E911 and utility taxes</td><td>$150</td><td>$150</td></tr>
+<tr><td>Local share of the H.R. 25 pool (⅓) <span class="tag">C</span></td><td>—</td><td>$1,405</td></tr>
+<tr class="tot"><td>All governments</td><td>$32,926</td><td>$6,355</td></tr>
+<tr class="tot"><td>Cents per $1 of total pay ($121,502)</td><td>27.1¢</td><td>5.2¢</td></tr>
+</table>
+<p class="note">Share of Jordan's taxes, today: federal 77.0%, Kansas 15.7%, local 7.3%. Under AGCL: federal 22.1%, Kansas 49.3%, local 28.6%. Local rises from last to second, closer to the Family → Local → State → National order.</p>
+<p class="note">Kansas still has its income and property taxes today, so the AGCL column shows Point 02 as written: the state ends both and lives on sales tax plus its share of the pool. If Kansas adds a replacement tax, the AGCL total goes up.</p>
+</div>
+</section>
+
+<section class="panel" id="r72">
+<div class="card">
+<h2>Rule of 72 Accounts (Point 05.1 Power of 72 Sinking Liberty Fund + Point 04 Gold Ledger)</h2>
+<p><b>Rule of 72:</b> 72 ÷ yearly rate = years for money to double. At 3%, 72 ÷ 3 = 24 years.</p>
+<div class="grid2">
+<div class="col"><div class="k">Account 1: Sinking Liberty Fund</div>
+<ul class="note"><li>5% (floor) to 25% (ceiling) of all federal tax paid is credited to the citizen's own account. It's personal property: inheritable, and safe from seizure and liens.</li>
+<li>Jordan's AGCL federal tax is $7,886 a year before the prebate, so <b>$394 to $1,971 a year</b> goes in.</li>
+<li>The Treasury must borrow from citizen funds first, at <b>half the market rate</b>. All interest goes to the citizen.</li>
+<li>Up to 33% of each month's yield can be withdrawn; the rest compounds. Part of each contribution becomes permanent principal.</li></ul></div>
+<div class="col"><div class="k">Account 2: Social Security Gold Ledger</div>
+<ul class="note"><li>Employee and employer contributions (Social Security and Medicare) are converted to gold by year, at that year's average price.</li>
+<li><b>226.26 oz</b> credited, minus 1.13 oz for $5,000 of benefits received so far = <b>225.13 oz</b>.</li>
+<li>At $3,650/oz (early Dec 2026): <b>$821,714</b>.</li>
+<li>Held as Priority-One Federal Debt inside the Rule-of-72 structure, with interest from the date of conversion.</li></ul></div>
+</div>
+<h2 style="margin-top:14px">Growth at different rates (starting at $821,714, adding $1,971 a year)</h2>
+<table><tr><th>Rate</th><th>Doubles in</th><th>Yield, year 1</th><th>33% of yield, per month</th><th>Value in 10 years</th><th>Value in 20 years</th></tr><tr><td>2.0%</td><td>36 years</td><td>$16,434</td><td>$452</td><td>$1,023,251</td><td>$1,268,924</td></tr><tr><td>3.0%</td><td>24 years</td><td>$24,651</td><td>$678</td><td>$1,126,915</td><td>$1,537,079</td></tr><tr><td>4.5%</td><td>16 years</td><td>$36,977</td><td>$1,017</td><td>$1,300,322</td><td>$2,043,585</td></tr></table>
+<p class="note">Rates are illustrations <span class="tag">E</span>. The plan sets Treasury borrowing at half the market rate, so about 2% if market rates are near 4%. The ledger is held in ounces, so dollar values move with the gold price. How ongoing benefits are paid from the ledger is still an open question in Point 04.</p>
+</div>
+</section>
+
+<section class="panel" id="ss">
+<div class="card">
+<h2>Social Security and Medicare: 47 years of contributions, converted to gold</h2>
+<div class="grid3">
+<div class="col"><div class="k">Taxed earnings, 1979–2025</div><div class="big">$1,264,200</div><div class="note">Fictional earnings history</div></div>
+<div class="col"><div class="k">Taxes paid, Jordan + employers</div><div class="big">$191,181</div><div class="note">Jordan $94,898, employers $96,284 <span class="tag">C</span></div></div>
+<div class="col"><div class="k">Gold credit, net of benefits</div><div class="big">225.13 oz</div><div class="note">$821,714 at $3,650/oz <span class="tag">C</span></div></div>
+</div>
+<div class="scroll" style="margin-top:12px"><table>
+<tr><th>Year</th><th>Taxed earnings</th><th>Paid by Jordan</th><th>Paid by employer</th><th>Total</th><th>Gold avg $/oz</th><th>Ounces</th><th>Worth today</th></tr>
+<tr><td>2025</td><td>$85,000</td><td>$6,502</td><td>$6,502</td><td>$13,005</td><td>$3,440</td><td>3.781</td><td>$13,799</td></tr><tr><td>2024</td><td>$79,500</td><td>$6,082</td><td>$6,082</td><td>$12,164</td><td>$2,387</td><td>5.096</td><td>$18,599</td></tr><tr><td>2023</td><td>$74,400</td><td>$5,692</td><td>$5,692</td><td>$11,383</td><td>$1,944</td><td>5.856</td><td>$21,373</td></tr><tr><td>2022</td><td>$69,600</td><td>$5,324</td><td>$5,324</td><td>$10,649</td><td>$1,802</td><td>5.909</td><td>$21,569</td></tr><tr><td>2021</td><td>$65,200</td><td>$4,988</td><td>$4,988</td><td>$9,976</td><td>$1,799</td><td>5.545</td><td>$20,240</td></tr><tr><td>2020</td><td>$61,000</td><td>$4,666</td><td>$4,666</td><td>$9,333</td><td>$1,772</td><td>5.267</td><td>$19,224</td></tr><tr><td>2019</td><td>$57,100</td><td>$4,368</td><td>$4,368</td><td>$8,736</td><td>$1,393</td><td>6.272</td><td>$22,891</td></tr><tr><td>2018</td><td>$53,400</td><td>$4,085</td><td>$4,085</td><td>$8,170</td><td>$1,269</td><td>6.438</td><td>$23,500</td></tr><tr><td>2017</td><td>$50,000</td><td>$3,825</td><td>$3,825</td><td>$7,650</td><td>$1,258</td><td>6.081</td><td>$22,196</td></tr><tr><td>2016</td><td>$46,700</td><td>$3,573</td><td>$3,573</td><td>$7,145</td><td>$1,250</td><td>5.716</td><td>$20,864</td></tr><tr><td>2015</td><td>$43,700</td><td>$3,343</td><td>$3,343</td><td>$6,686</td><td>$1,160</td><td>5.764</td><td>$21,038</td></tr><tr><td>2014</td><td>$40,900</td><td>$3,129</td><td>$3,129</td><td>$6,258</td><td>$1,266</td><td>4.943</td><td>$18,042</td></tr><tr><td>2013</td><td>$38,300</td><td>$2,930</td><td>$2,930</td><td>$5,860</td><td>$1,412</td><td>4.150</td><td>$15,148</td></tr><tr><td>2012</td><td>$35,800</td><td>$2,023</td><td>$2,739</td><td>$4,761</td><td>$1,669</td><td>2.853</td><td>$10,413</td></tr><tr><td>2011</td><td>$33,500</td><td>$1,893</td><td>$2,563</td><td>$4,456</td><td>$1,573</td><td>2.832</td><td>$10,339</td></tr><tr><td>2010</td><td>$31,400</td><td>$2,402</td><td>$2,402</td><td>$4,804</td><td>$1,226</td><td>3.919</td><td>$14,303</td></tr><tr><td>2009</td><td>$29,400</td><td>$2,249</td><td>$2,249</td><td>$4,498</td><td>$974</td><td>4.618</td><td>$16,857</td></tr><tr><td>2008</td><td>$27,500</td><td>$2,104</td><td>$2,104</td><td>$4,208</td><td>$872</td><td>4.825</td><td>$17,612</td></tr><tr><td>2007</td><td>$25,700</td><td>$1,966</td><td>$1,966</td><td>$3,932</td><td>$697</td><td>5.641</td><td>$20,591</td></tr><tr><td>2006</td><td>$24,100</td><td>$1,844</td><td>$1,844</td><td>$3,687</td><td>$604</td><td>6.105</td><td>$22,283</td></tr><tr><td>2005</td><td>$22,500</td><td>$1,721</td><td>$1,721</td><td>$3,442</td><td>$445</td><td>7.736</td><td>$28,236</td></tr><tr><td>2004</td><td>$21,100</td><td>$1,614</td><td>$1,614</td><td>$3,228</td><td>$410</td><td>7.874</td><td>$28,740</td></tr><tr><td>2003</td><td>$19,700</td><td>$1,507</td><td>$1,507</td><td>$3,014</td><td>$363</td><td>8.303</td><td>$30,307</td></tr><tr><td>2002</td><td>$18,400</td><td>$1,408</td><td>$1,408</td><td>$2,815</td><td>$310</td><td>9.081</td><td>$33,147</td></tr><tr><td>2001</td><td>$17,300</td><td>$1,323</td><td>$1,323</td><td>$2,647</td><td>$271</td><td>9.767</td><td>$35,650</td></tr><tr><td>2000</td><td>$16,100</td><td>$1,232</td><td>$1,232</td><td>$2,463</td><td>$279</td><td>8.829</td><td>$32,226</td></tr><tr><td>1999</td><td>$15,100</td><td>$1,155</td><td>$1,155</td><td>$2,310</td><td>$279</td><td>8.281</td><td>$30,224</td></tr><tr><td>1998</td><td>$14,100</td><td>$1,079</td><td>$1,079</td><td>$2,157</td><td>$294</td><td>7.338</td><td>$26,783</td></tr><tr><td>1997</td><td>$13,200</td><td>$1,010</td><td>$1,010</td><td>$2,020</td><td>$331</td><td>6.102</td><td>$22,271</td></tr><tr><td>1996</td><td>$12,400</td><td>$949</td><td>$949</td><td>$1,897</td><td>$388</td><td>4.890</td><td>$17,847</td></tr><tr><td>1995</td><td>$11,600</td><td>$887</td><td>$887</td><td>$1,775</td><td>$384</td><td>4.622</td><td>$16,870</td></tr><tr><td>1994</td><td>$10,800</td><td>$826</td><td>$826</td><td>$1,652</td><td>$384</td><td>4.303</td><td>$15,706</td></tr><tr><td>1993</td><td>$10,100</td><td>$773</td><td>$773</td><td>$1,545</td><td>$361</td><td>4.281</td><td>$15,624</td></tr><tr><td>1992</td><td>$9,500</td><td>$727</td><td>$727</td><td>$1,454</td><td>$345</td><td>4.213</td><td>$15,378</td></tr><tr><td>1991</td><td>$8,900</td><td>$681</td><td>$681</td><td>$1,362</td><td>$365</td><td>3.731</td><td>$13,617</td></tr><tr><td>1990</td><td>$8,300</td><td>$635</td><td>$635</td><td>$1,270</td><td>$387</td><td>3.281</td><td>$11,977</td></tr><tr><td>1989</td><td>$7,800</td><td>$586</td><td>$586</td><td>$1,172</td><td>$386</td><td>3.035</td><td>$11,078</td></tr><tr><td>1988</td><td>$7,300</td><td>$548</td><td>$548</td><td>$1,096</td><td>$441</td><td>2.486</td><td>$9,075</td></tr><tr><td>1987</td><td>$6,800</td><td>$486</td><td>$486</td><td>$972</td><td>$451</td><td>2.156</td><td>$7,870</td></tr><tr><td>1986</td><td>$6,400</td><td>$458</td><td>$458</td><td>$915</td><td>$371</td><td>2.467</td><td>$9,004</td></tr><tr><td>1985</td><td>$6,000</td><td>$423</td><td>$423</td><td>$846</td><td>$320</td><td>2.644</td><td>$9,650</td></tr><tr><td>1984</td><td>$5,600</td><td>$392</td><td>$392</td><td>$784</td><td>$365</td><td>2.148</td><td>$7,840</td></tr><tr><td>1983</td><td>$5,200</td><td>$348</td><td>$348</td><td>$697</td><td>$428</td><td>1.628</td><td>$5,942</td></tr><tr><td>1982</td><td>$4,900</td><td>$328</td><td>$328</td><td>$657</td><td>$380</td><td>1.728</td><td>$6,307</td></tr><tr><td>1981</td><td>$4,600</td><td>$306</td><td>$306</td><td>$612</td><td>$466</td><td>1.313</td><td>$4,792</td></tr><tr><td>1980</td><td>$4,300</td><td>$264</td><td>$264</td><td>$527</td><td>$626</td><td>0.842</td><td>$3,074</td></tr><tr><td>1979</td><td>$4,000</td><td>$245</td><td>$245</td><td>$490</td><td>$313</td><td>1.567</td><td>$5,719</td></tr>
+</table></div>
+<p class="note">How it's built: each year's earnings × that year's employee and employer Social Security and Medicare rates (UNVERIFIED rate history; 2011–2012 employee rate 4.2%), ÷ that year's average gold price. Benefits received so far: two months at $2,500, converted at the 2026 average ($4,431). To run your own numbers, download your earnings record from ssa.gov/myaccount and keep it private.</p>
+</div>
+</section>
+
+<section class="panel" id="cc">
+<div class="card">
+<h2>Compliance costs AGCL would no longer need</h2>
+<table>
+<tr><th>Measure</th><th>United States</th><th>Jordan's share <span class="tag">E</span></th></tr>
+<tr><td>Hours spent complying with IRS rules, 2025 (Tax Foundation)</td><td>about 7.1 billion hours</td><td>~12 hours (NTUF average return)</td></tr>
+<tr><td>Value of that time</td><td>about $388 billion</td><td rowspan="3" style="vertical-align:middle">$2,594 a year<br><span class="note">share of federal revenue × $536B</span></td></tr>
+<tr><td>Out-of-pocket (software, preparers)</td><td>about $148 billion</td></tr>
+<tr class="tot"><td>Total federal compliance cost</td><td>about $536 billion (≈1.8% of GDP)</td></tr>
+<tr><td>Direct cost to the average filer (NTUF)</td><td>—</td><td>~12 hours and $290</td></tr>
+</table>
+<ul class="note">
+<li><b>What AGCL removes:</b> individual income tax returns, payroll tax filings, W-2s and 1099s for income, and state income and property tax administration (Points 01 and 02).</li>
+<li><b>What stays:</b> retailers collecting the tax. H.R. 25 pays them openly: the greater of $200 or 0.25% of tax sent in. State sales tax filing continues, so not all $536B goes away.</li>
+<li>Jordan's share = Jordan's federal taxes counting the employer's half ($25,337) ÷ FY2025 federal receipts ($5.23 trillion, Treasury). Most compliance cost is paid by businesses and passed on in prices.</li>
+</ul>
+</div>
+</section>
+
+<section class="panel" id="wfa">
+<div class="card">
+<h2>Waste, fraud and abuse: what NBBF goes after</h2>
+<table>
+<tr><th>GAO estimate</th><th>Federal, per year</th><th>Jordan's share <span class="tag">E</span></th></tr>
+<tr><td>Improper payments, FY2025 (64 programs; about 82% overpayments)</td><td>about $186 billion</td><td>$900</td></tr>
+<tr><td>Fraud losses (FY2018–2022 data), 3% to 7% of federal obligations</td><td>$233–$521 billion</td><td>$1,128–$2,522</td></tr>
+<tr><td>Improper payments since FY2003, cumulative</td><td>about $3 trillion</td><td>—</td></tr>
+</table>
+<p class="note">Fraud and improper payments overlap, so don't add the two lines.</p>
+<h2 style="margin-top:12px">How NBBF and AGCL recover it</h2>
+<ul class="note">
+<li><b>NBBF CONTROL 08 (Exit, Clawback and Recovery):</b> recovers improper, duplicate, unsupported and unearned payments. It sets <b>no fixed recovery percentage</b>, so the figures above are the pool it targets, not a promise.</li>
+<li><b>NBBF CONTROL 07 (Audit and Performance):</b> records findings of abuse and failure and feeds them into the next authorization.</li>
+<li><b>NBBF CONTROL 06 (Cost and Value):</b> every saved dollar is tracked; interest saved on parked balances can go back to the sinking fund.</li>
+<li><b>AGCL Point 05.2 (Taxpayer Clawback):</b> tax dollars assigned to spending outside enumerated powers go to paying down the national debt, or to goods-only charity.</li>
+<li><b>Point 07:</b> a public ledger trail for every tax dollar, with no taxpayer identity attached.</li>
+</ul>
+</div>
+</section>
+
+<section class="panel" id="plan">
+<div class="card">
+<h2>The AGCL plan: 10 points</h2>
+<p class="note">Source: <a href="https://github.com/RuntimeRepublic/AGCL-Control-Documents">RuntimeRepublic/AGCL-Control-Documents</a>, plan folder, Nov 29, 2026.</p>
+<table>
+<tr><th>Point</th><th>What it does</th><th>On this page</th></tr>
+<tr><td>01 End the Tax Trap</td><td>Pass H.R. 25: no federal income or payroll tax; 23% at the register with a monthly prebate</td><td>Overview, By level</td></tr>
+<tr><td>02 Revenue Sharing</td><td>The federal pool is split ⅓ federal, ⅓ state, ⅓ local. A state qualifies by ending income and property taxes. State sales tax allowed with a prebate</td><td>By level</td></tr>
+<tr><td>03 Constitutional Money</td><td>Sound money</td><td>Not modeled</td></tr>
+<tr><td>04 Social Security Gold Lockbox</td><td>Past contributions credited in gold; individually owned and inheritable</td><td>Social Security history</td></tr>
+<tr><td>05.1 Power of 72</td><td>5–25% of federal tax goes to the citizen's own fund; the Treasury borrows from citizens first, at half the market rate</td><td>Rule of 72</td></tr>
+<tr><td>05.2 Taxpayer Clawback</td><td>Dollars assigned to non-enumerated spending go to debt paydown or goods-only charity</td><td>Waste, fraud &amp; abuse</td></tr>
+<tr><td>05.3 Enumerated Credit Act</td><td>Non-enumerated spending can't be paid for with debt</td><td>Not modeled</td></tr>
+<tr><td>06 Labor Sovereignty</td><td>Citizen supremacy in the labor market</td><td>Not modeled</td></tr>
+<tr><td>07 No CBDC + Accountability</td><td>No central bank digital currency; full public ledger of government spending</td><td>Waste, fraud &amp; abuse</td></tr>
+<tr><td>08 National Jury Reform</td><td>Restores jury balance</td><td>Not modeled</td></tr>
+<tr><td>09 End the National Debt</td><td>Debt retired through the sinking funds</td><td>Rule of 72 (partly)</td></tr>
+<tr><td>10 Health Freedom</td><td>Health system reform</td><td>Not modeled</td></tr>
+</table>
+<p class="note">Budget priority (proposed amendment): Family → Local → State → National.</p>
+</div>
+</section>
+
+<section class="panel" id="rb">
+<div class="card rb">
+<h2>Red team / blue team</h2>
+<p>🔴 <b>Red team, taxes:</b> H.R. 25 may raise shelf prices. A bigger paycheck invites more spending, which grows the register tax. An employer may keep its half of payroll tax rather than pay it as wages. Point 02 sends ⅔ of the H.R. 25 pool to states and localities, so federal revenue falls far below today's unless rates or spending change. Whether a state and its cities can run on their ⅓ shares plus sales tax isn't shown here.</p>
+<p>🔴 <b>Red team, gold ledger:</b> crediting hundreds of ounces to each retiree would add up to more gold than the United States holds. Point 04 says the obligation stays outstanding until real gold is assigned. Gold prices swing; the dollar value here moved more than 15% in the past year. How ongoing benefits are paid from the ledger isn't defined yet.</p>
+<p>🔴 <b>Red team, savings:</b> "Jordan's share" of compliance cost and fraud is an allocation by revenue share, not money that lands in Jordan's account. NBBF sets no recovery percentage.</p>
+<p>🔵 <b>Blue team:</b> there's only one class of taxpayers. Every taxpayer has the same opportunity to be taxed at any rate they choose. The employer's half of payroll tax is the worker's money either way; calling it the employer's is a sleight of hand, so it's counted as the worker's. Taxes become visible on every receipt. Savings, giving and money sent to family aren't taxed. Social Security contributions become property you own and can pass on. The Treasury borrows from citizens instead of foreign creditors.</p>
+</div>
+<div class="card note">
+<b>Labels:</b> C calculated · E estimate. Jordan's inputs are fictional.<br>
+<b>Public sources:</b> AGCL-Control-Documents plan/00–10 · NBBF-Control-Documents CONTROL 06–08 · Tax Foundation, Tax Complexity 2025 · NTUF, Tax Complexity 2026 · GAO-26-108694 and GAO-26-109100 · Treasury Monthly Treasury Statement, Sept 2025 · meltvalue.com gold annual averages · Kitco and USAGOLD spot prices, Dec 1–2, 2026 · Kansas 2024 SB 1 (Social Security exempt from Kansas income tax) · 26 U.S.C. §86 · P.L. 119-21 §70103 (senior deduction).<br>
+UNVERIFIED: 2026 federal brackets and deductions, Kansas 2026 deductions and exemption, and the historical payroll tax rates. Check them against IRS, KDOR and SSA tables before relying on them.
+</div>
+</section>
+
+<footer><a href="../">RuntimeRepublic.com</a> · <a href="../demo/">Sample weekly close</a> · <a href="../safety/">Safety rules</a> · Fictional data</footer>
+</div>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));
+ b.setAttribute('aria-selected','true');
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));
+ window.scrollTo({top:0});
+}));
+</script>
+</body></html>
