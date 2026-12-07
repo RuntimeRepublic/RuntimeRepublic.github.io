@@ -7,5 +7,6 @@ effects:
 - type: habit_scale
   desc: Work coffee kiosk, 6 buys
   factor: 0.5
+  desc_to: Work coffee kiosk, 3 buys
 text: Jordan started bringing coffee from home, cutting the work kiosk in half.
 lesson: 'Follow the dollar: write down who took a share before you saw it.'

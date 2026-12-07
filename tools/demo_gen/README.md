@@ -23,3 +23,10 @@ Effect types: `pay_pct`, `extra_pay` (lands on the next paycheck), `withholding`
 Same week in, same numbers out (seeded from the week and the person). The build stops on any failed smoke test or bad card.
 Edit the engine in `demo/index.html`, then run `--pages-only` so every week page gets the change.
 Links: `#jordan&week=2026-49&tab=ssprop&at=ss-debate`; links without `week=` open the newest week.
+
+## Written tabs (RRW-CWC-035)
+`tools/demo_gen/tabs.py` keeps each tab's wording and moves only its numbers: the numbers last week shows are
+recomputed with the same formulas and swapped for this week's. Paycheck and Built-in tax use the last pay stub;
+Social Security counts this calendar year's payments; Coffee is rebuilt from the week's coffee lines; Ledger and
+Missed receipts follow the week. If one old number would need two new values, the build stops instead of guessing.
+The Officials tab is real-world data (officeholders) and is not generated: check it by hand after January 2027.

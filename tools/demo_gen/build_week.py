@@ -17,6 +17,9 @@ import argparse, copy, datetime as dt, glob, hashlib, html, json, os, random, re
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tabs  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEMO = os.path.join(ROOT, 'demo')
 BASELINE = '2026-49'          # people YAML describes the state at the end of this week
@@ -114,6 +117,7 @@ def apply_persistent(prof, cards, week):
                 for h in hit:
                     h['amount'] = [money(a * e['factor']) for a in h['amount']]
                     if 'prob' in e: h['prob'] = e['prob']
+                    if 'desc_to' in e: h['desc'] = e['desc_to']
             elif t == 'savings_transfer':
                 prof['weekly_savings'] = e['amount']
             elif t in ('one_time', 'extra_pay', 'note'):
@@ -320,8 +324,20 @@ def build_person(key, week, prev, rng_seed):
               'tests_pass': sum(ok for _, ok in tests), 'tests_total': len(tests),
               'open': sum(1 for i in log if i['item_type'] in ('pending', 'open_item')),
               'withheld': withheld, 'rcpt_tax': rcpt_tax, 'norcpt_n': len(norc), 'norcpt_amt': money(sum(l['a'] for l in norc))})
-    out['x']['take'] = money(pay_net + benefit_in)
-    out['x']['food'] = groups.get('Food', 0)
+    # what the written tabs need next week too: the last pay stub, retiree income, benefit amount
+    if stub_date:
+        out['x']['stub'] = {'date': stub_date.isoformat(), 'gross': gross_now, 'ded': pay['other_deductions'],
+                            'fed': money(gross_now * pay['fed_rate']), 'ss': money(gross_now * 0.062),
+                            'med': money(gross_now * 0.0145), 'ks': money(gross_now * pay['ks_rate'])}
+    elif pay:
+        out['x']['stub'] = tabs.stub_of(prev, base_prof)
+    ssb = next((b for b in prof.get('benefits', []) if b['type'] == 'social_security'), None)
+    pen = next((b for b in prof.get('benefits', []) if b['type'] == 'pension'), None)
+    if ssb:
+        out['x']['ss_gross'] = ssb['gross']
+    if ssb and pen and not pay:
+        out['x']['retiree'] = {'ss': ssb['gross'], 'part_b': ssb.get('part_b', 0), 'pension': pen['gross'],
+                               'fed': pen.get('fed_withheld', 0)}
     if notes.get('fuel_gal'):
         out['x']['fuel_fed'] = money(notes['fuel_gal'] * 0.184); out['x']['fuel_ks'] = money(notes['fuel_gal'] * 0.24)
     share = {'_label': '[C] share of closed spending (sample)'}
@@ -379,6 +395,10 @@ def build_person(key, week, prev, rng_seed):
     if notes.get('ss'):
         d, gross_b, partb, net = notes['ss']
         calc.update({'ss_date': d.strftime('%-m/%-d'), 'ss_gross': f'{gross_b:,.2f}', 'ss_part_b': f'{partb:,.2f}', 'ss_net': f'{net:,.2f}'})
+    try:
+        tabs.update_tabs(prev, out, base_prof, base_prof['title_name'].split(' (')[0])
+    except tabs.TabError as e:
+        raise CardError(str(e))
     out['tabs_html']['event'] = render_cards(base_prof, fired, calc, prev['tabs_html'].get('event', ''))
     out['_week'] = week
     fails = [d for d, ok in tests if not ok]
