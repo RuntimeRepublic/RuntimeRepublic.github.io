@@ -95,12 +95,13 @@ card_payment_day: 25
 weekly_savings: 0
 benefits:
 - type: social_security
-  gross: 2252.9
+  gross: 2050.0
   part_b: 202.9
   rule: second_wednesday
   acct: '0101'
+  since: '2026-01-01'
 - type: pension
-  gross: 915.0
+  gross: 1100.0
   fed_withheld: 90.0
   day_of_month: 1
   acct: '0101'
