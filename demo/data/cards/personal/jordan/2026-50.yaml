@@ -1,0 +1,17 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-JORDAN-2026-50
+who: jordan
+week: 2026-50
+title: Car repair
+effects:
+- type: one_time
+  g: Transportation
+  c: Car repair
+  desc: Brake pads and rotors
+  acct: '0303'
+  lab: V
+  day: 2
+  amount: 386.0
+text: 'The brakes needed pads and rotors: ${amount}, receipt on file. Sales tax on the parts is printed; labor is
+  not taxed in Kansas (UNVERIFIED).'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

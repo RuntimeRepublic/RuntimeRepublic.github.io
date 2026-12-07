@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-RUTH-2026-51
+who: ruth
+week: 2026-51
+title: Christmas offering
+effects:
+- type: one_time
+  g: Giving
+  c: Church or tithe
+  desc: Christmas offering
+  acct: '0101'
+  lab: S
+  day: 0
+  amount: 100.0
+text: 'A special Christmas offering at church: ${amount}.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

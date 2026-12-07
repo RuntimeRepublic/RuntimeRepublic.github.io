@@ -1,0 +1,12 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-REYES-2026-50
+who: reyes
+week: 2026-50
+title: Luke drives more
+effects:
+- type: habit_scale
+  desc: Gas station (3 drivers)
+  factor: 1.15
+text: 'Luke now drives to his job, so fuel goes up about 15%. More gallons means more built-in fuel tax: {fuel_gal}
+  gallons this week.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

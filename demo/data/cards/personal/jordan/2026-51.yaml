@@ -1,0 +1,17 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-JORDAN-2026-51
+who: jordan
+week: 2026-51
+title: LLC software renewal
+effects:
+- type: one_time
+  g: LLC paid personally
+  c: Software
+  desc: Website and domain renewal (LLC)
+  acct: '0303'
+  lab: V
+  day: 3
+  amount: 120.0
+text: 'Jordan paid the LLC''s yearly website and domain renewal on a personal card: ${amount}. It goes on the LLC
+  list to be paid back.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-REYES-2026-52
+who: reyes
+week: 2026-52
+title: Sam home from college
+effects:
+- type: habit_scale
+  desc: Grocery store
+  factor: 1.25
+text: 'Sam is home for winter break: groceries up about 25%.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

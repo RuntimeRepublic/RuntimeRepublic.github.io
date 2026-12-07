@@ -1,0 +1,17 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: CAL-2027-02-PART-B
+who:
+- ruth
+week: 2027-02
+title: Medicare Part B premium goes to $209.40
+effects:
+- type: part_b
+  amount: 209.4
+text: 'The standard Part B premium rises from $202.90 to $209.40 a month and comes out of the Social Security payment
+  before it is deposited: ${ss_part_b} this month.'
+now: The premium is withheld from the benefit, so the deposit shows only what is left.
+lesson: 'Part of every raise is spoken for before it arrives: track the gross, not only the deposit.'
+sources:
+- label: 'MOAA summary of the CMS Nov 17, 2026 announcement: Part B $209.40 in 2027 (CMS fact sheet link to add
+    — UNVERIFIED)'
+  url: https://www.moaa.org/content/publications-and-media/news-articles/2026-news-articles/benefits/what-youll-pay-for-medicare-part-b-in-2027/

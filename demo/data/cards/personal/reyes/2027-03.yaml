@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-REYES-2027-03
+who: reyes
+week: 2027-03
+title: Good-student discount
+effects:
+- type: bill_change
+  desc: Car insurance (teen driver added)
+  amount: 128.0
+text: 'Luke''s good grades earned a discount: car insurance drops from $142.00 to $128.00 a month.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

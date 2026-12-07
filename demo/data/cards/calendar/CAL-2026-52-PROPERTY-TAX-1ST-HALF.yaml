@@ -1,0 +1,23 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: CAL-2026-52-PROPERTY-TAX-1ST-HALF
+who: all
+week: 2026-52
+title: 'Property tax: first half due Monday, Dec 21'
+effects:
+- type: note
+text: Kansas real estate tax is due in two halves. The first half is due on or before Dec 20; this year Dec 20 is
+  a Sunday, so it moves to Monday, Dec 21. Owners with a mortgage usually pay through escrow; renters pay it inside
+  the rent.
+documents:
+- County tax statement
+- Mortgage escrow statement (owners)
+- Lease (renters)
+now: The tax is paid in one lump or hidden inside escrow or rent, so most people never see the per-district split.
+plan: 'AGCL: every property tax line names the district, the rate and the officeholder who set it.'
+contacts: County treasurer (payment); county commission, city council, school board (rates) — see the Officials
+  tab
+lesson: 'Control 00G: transparency and a public ledger'
+deadlines: 'First half: Dec 21, 2026 (Dec 20 is a Sunday). Second half: May 10.'
+sources:
+- label: 'K.S.A. 79-2004: first half due Dec 20; weekend moves it to the next business day'
+  url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_020_0004.html

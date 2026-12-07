@@ -1,0 +1,10 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-MARIA-2026-51
+who: maria
+week: 2026-51
+title: Holiday overtime
+effects:
+- type: extra_pay
+  amount: 280.0
+text: Extra shifts before the holiday add ${amount} gross to the next paycheck.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

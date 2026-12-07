@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-JORDAN-2026-53
+who: jordan
+week: 2026-53
+title: Family emergency send
+effects:
+- type: one_time
+  g: Family & Personal
+  c: Family support
+  desc: Money sent (app), emergency
+  acct: '0101'
+  lab: S
+  day: 1
+  amount: 200.0
+text: 'A relative needed help with a heating bill: ${amount} sent by app.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

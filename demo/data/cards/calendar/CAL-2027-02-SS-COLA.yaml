@@ -1,0 +1,21 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: CAL-2027-02-SS-COLA
+who:
+- jordan
+- ruth
+week: 2027-02
+title: Social Security raise for 2027 (3.6%)
+effects:
+- type: benefit_pct
+  value: 3.6
+text: 'The 2027 cost-of-living raise of 3.6% shows up in the {ss_date} payment: ${ss_gross} before the Medicare
+  premium, ${ss_net} deposited.'
+documents:
+- SSA COLA notice (mailed in December)
+now: Congress set every raise by law until 1975; since then the raise is automatic and follows a price index.
+plan: 'Point 04 ownership: an owned account grows with what it holds, not with a vote or a formula.'
+lesson: 'Flemming v. Nestor (1960): benefits are not a contract; Congress can change them.'
+deadlines: None. The raise is automatic.
+sources:
+- label: SSA, 3.6% benefit increase for 2027 (Oct 14, 2026)
+  url: https://www.ssa.gov/news/en/press/releases/2026-10-14.html

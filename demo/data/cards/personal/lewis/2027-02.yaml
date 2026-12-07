@@ -1,0 +1,10 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-LEWIS-2027-02
+who: lewis
+week: 2027-02
+title: Pre-approval refresh
+effects:
+- type: note
+text: The lender asked for new pay stubs to refresh the pre-approval. Every stub shows the governments that took
+  a share first.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

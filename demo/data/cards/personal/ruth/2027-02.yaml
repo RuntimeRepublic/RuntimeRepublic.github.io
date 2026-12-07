@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-RUTH-2027-02
+who: ruth
+week: 2027-02
+title: Winter electric bill
+effects:
+- type: bill_change
+  desc: Electric company
+  amount: 113.0
+text: Cold weather raised the electric bill to $113.00. Look for the taxes and franchise fees printed on it.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

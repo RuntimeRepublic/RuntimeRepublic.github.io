@@ -1,0 +1,18 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-RUTH-2027-03
+who: ruth
+week: 2027-03
+title: Medicare supplement
+effects:
+- type: recurring_add
+  bill:
+    g: Health
+    c: Insurance
+    desc: Medicare supplement premium
+    acct: '0101'
+    lab: V
+    note: Monthly draft
+    day_of_month: 18
+    amount: 142.0
+text: 'Ruth switched to a Medicare supplement plan: $142.00 a month on the 18th (sample amount).'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-REYES-2026-51
+who: reyes
+week: 2026-51
+title: Band concert
+effects:
+- type: one_time
+  g: Family & Personal
+  c: School activities
+  desc: Middle school band concert (Ava)
+  acct: '0303'
+  lab: V
+  day: 4
+  amount: 20.0
+text: 'Ava''s band concert: ${amount} for tickets and a program.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

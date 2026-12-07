@@ -1,0 +1,10 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-JORDAN-2026-52
+who: jordan
+week: 2026-52
+title: Holiday overtime
+effects:
+- type: extra_pay
+  amount: 600.0
+text: Holiday overtime adds ${amount} gross to the next paycheck. Withholding takes its share first.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

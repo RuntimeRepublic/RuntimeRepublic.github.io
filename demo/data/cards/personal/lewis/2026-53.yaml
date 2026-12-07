@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-LEWIS-2026-53
+who: lewis
+week: 2026-53
+title: Car tag renewal
+effects:
+- type: one_time
+  g: Taxes & Government Fees
+  c: Vehicle tax and tags
+  desc: 'County treasurer: tag renewal and vehicle property tax'
+  acct: '0101'
+  lab: E
+  day: 2
+  amount: 160.0
+text: 'Tag renewal at the county treasurer: about ${amount}, most of it vehicle property tax [E].'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

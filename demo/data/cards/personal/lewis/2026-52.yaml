@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-LEWIS-2026-52
+who: lewis
+week: 2026-52
+title: Day care rate
+effects:
+- type: habit_scale
+  desc: Day care (Lily)
+  factor: 1.05
+text: The day care raised its weekly rate 5% for the new year.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

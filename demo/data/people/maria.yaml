@@ -1,0 +1,103 @@
+# Sample person (fictional). Drafted from week 2026-49 by tools/demo_gen/backfill.py; edit freely.
+key: maria
+label: 'Maria: worker'
+title_name: Maria (Sample person)
+pay:
+  schedule: biweekly
+  anchor: '2026-12-04'
+  gross: 1880.0
+  fed_rate: 0.07447
+  ks_rate: 0.04255
+  other_deductions: 180.0
+  deposit_acct: '0101'
+sales_tax:
+  store: Grocery store
+  rate: 0.0262
+fuel_price: 3.21
+habits:
+- g: Food
+  c: Groceries
+  desc: Grocery store
+  acct: '0303'
+  lab: V
+  note: Receipt
+  weekday: 0
+  amount:
+  - 57.68
+  - 86.52
+  prob: 1.0
+- g: Food
+  c: Restaurants
+  desc: Burger place
+  acct: '0303'
+  lab: E
+  note: ''
+  weekday: 2
+  amount:
+  - 21.44
+  - 32.16
+  prob: 0.8
+- g: Food
+  c: Coffee and snacks
+  desc: Coffee shop, 2 drinks
+  acct: '0303'
+  lab: E
+  note: ''
+  weekday: 1
+  amount:
+  - 7.2
+  - 10.8
+  prob: 0.8
+- g: Transportation
+  c: Fuel
+  desc: Gas station
+  acct: '0101'
+  lab: V
+  note: Receipt; fuel tax built into price
+  weekday: 1
+  amount:
+  - 32.0
+  - 48.0
+  prob: 1.0
+  fuel: true
+- g: Housing
+  c: Household goods
+  desc: Online store
+  acct: '0101'
+  lab: S
+  note: ''
+  weekday: 5
+  amount:
+  - 30.4
+  - 45.6
+  prob: 0.6
+- g: Family & Personal
+  c: Pets
+  desc: Grocery store
+  acct: '0303'
+  lab: V
+  note: ''
+  weekday: 0
+  amount:
+  - 19.2
+  - 28.8
+  prob: 1.0
+bills:
+- g: Utilities
+  c: Phone
+  desc: Phone plan
+  acct: '0101'
+  lab: S
+  note: ''
+  day_of_month: 2
+  amount: 45.0
+- g: Subscriptions & Fun
+  c: Streaming
+  desc: Streaming service
+  acct: '0303'
+  lab: E
+  note: ''
+  day_of_month: 3
+  amount: 15.99
+card_payment_day: 25
+weekly_savings: 0
