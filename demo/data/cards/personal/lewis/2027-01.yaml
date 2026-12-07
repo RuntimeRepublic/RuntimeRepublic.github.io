@@ -1,0 +1,10 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-LEWIS-2027-01
+who: lewis
+week: 2027-01
+title: Down payment push
+effects:
+- type: savings_transfer
+  amount: 200.0
+text: The Lewis family raised the weekly move to the down-payment fund to $200.00.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

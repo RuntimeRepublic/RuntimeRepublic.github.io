@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-MARIA-2027-01
+who: maria
+week: 2027-01
+title: New W-4 after the raise
+effects:
+- type: withholding
+  fed_rate: 0.065
+text: After the raise Maria filed a new Form W-4 to lower federal withholding a little. More of each check reaches
+  her now; less comes back as a refund.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

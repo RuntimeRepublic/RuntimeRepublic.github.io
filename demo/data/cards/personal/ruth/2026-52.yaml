@@ -1,0 +1,18 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-RUTH-2026-52
+who: ruth
+week: 2026-52
+title: New prescription
+effects:
+- type: recurring_add
+  bill:
+    g: Health
+    c: Prescriptions
+    desc: Prescription refill
+    acct: '0303'
+    lab: V
+    note: Monthly refill
+    day_of_month: 22
+    amount: 15.0
+text: 'A new monthly prescription: $15.00 copay on the 22nd.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

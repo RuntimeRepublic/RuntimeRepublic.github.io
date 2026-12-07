@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-LEWIS-2026-51
+who: lewis
+week: 2026-51
+title: Brittany's hours go up
+effects:
+- type: pay_pct
+  value: 12
+text: 'Brittany picked up more hours at the dental office. Household gross pay rises {value}%: +${gross_delta} gross
+  per check, about +${net_delta} take-home; about ${tax_delta} goes to taxes first.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

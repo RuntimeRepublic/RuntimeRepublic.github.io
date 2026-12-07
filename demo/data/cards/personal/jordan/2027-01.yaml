@@ -1,0 +1,18 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-JORDAN-2027-01
+who: jordan
+week: 2027-01
+title: Gym membership
+effects:
+- type: recurring_add
+  bill:
+    g: Subscriptions & Fun
+    c: Gym
+    desc: Gym membership
+    acct: '0303'
+    lab: V
+    note: Monthly draft
+    day_of_month: 5
+    amount: 25.0
+text: 'New year, new habit: a gym membership drafts $25.00 on the 5th of each month.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

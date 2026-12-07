@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-MARIA-2027-03
+who: maria
+week: 2027-03
+title: Streaming price increase
+effects:
+- type: bill_change
+  desc: Streaming service
+  amount: 17.99
+text: The streaming service raised its price to $17.99 a month.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

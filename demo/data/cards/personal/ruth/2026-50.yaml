@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-RUTH-2026-50
+who: ruth
+week: 2026-50
+title: Dental cleaning
+effects:
+- type: one_time
+  g: Health
+  c: Dental
+  desc: Dental cleaning
+  acct: '0303'
+  lab: V
+  day: 2
+  amount: 95.0
+text: 'Twice-a-year dental cleaning: ${amount}. Medicare does not cover routine dental care.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

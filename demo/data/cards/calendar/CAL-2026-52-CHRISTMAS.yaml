@@ -1,0 +1,25 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: CAL-2026-52-CHRISTMAS
+who: all
+week: 2026-52
+title: Christmas week spending
+effects:
+- type: one_time
+  g: Family & Personal
+  c: Gifts
+  desc: Christmas gifts
+  acct: '0303'
+  lab: S
+  day: 5
+  amount_by:
+    jordan: 150.0
+    maria: 120.0
+    ruth: 100.0
+    lewis: 260.0
+    reyes: 420.0
+text: 'Christmas gifts this week: ${gift_amount}. Sales tax is charged on most gifts at the register; it is printed
+  on the receipt only when the receipt is kept.'
+now: Gift receipts are often thrown away, so the sales tax paid is unknown.
+plan: 'H.R. 25: the sales tax would show on every receipt as a separate line; AGCL asks for the same at the state
+  level.'
+lesson: 'Keep the receipt: a receipt turns an unknown tax [?] into a documented one [V].'

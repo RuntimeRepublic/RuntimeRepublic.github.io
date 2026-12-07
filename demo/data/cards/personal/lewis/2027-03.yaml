@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-LEWIS-2027-03
+who: lewis
+week: 2027-03
+title: Lily's first birthday
+effects:
+- type: one_time
+  g: Family & Personal
+  c: Celebrations
+  desc: Lily's birthday party
+  acct: '0303'
+  lab: S
+  day: 6
+  amount: 60.0
+text: 'Lily turns one: ${amount} for a small party.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

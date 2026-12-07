@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-RUTH-2026-53
+who: ruth
+week: 2026-53
+title: Furnace check
+effects:
+- type: one_time
+  g: Utilities
+  c: Home repair
+  desc: Furnace check (landlord asked tenant to book)
+  acct: '0303'
+  lab: V
+  day: 2
+  amount: 89.0
+text: 'Ruth booked the furnace check the landlord asked for: ${amount}. Ask the landlord to credit it against rent.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

@@ -1,0 +1,120 @@
+# Sample person (fictional). Drafted from week 2026-49 by tools/demo_gen/backfill.py; edit freely.
+key: jordan
+label: 'Jordan: worker on Social Security'
+title_name: Jordan (Sample person)
+pay:
+  schedule: biweekly
+  anchor: '2026-12-02'
+  gross: 4100.0
+  fed_rate: 0.13293
+  ks_rate: 0.05976
+  other_deductions: 815.0
+  deposit_acct: '0101'
+sales_tax:
+  store: Coffee shop
+  rate: 0.0741
+fuel_price: 3.211
+habits:
+- g: Family & Personal
+  c: Family support
+  desc: Money sent (app)
+  acct: '0101'
+  lab: S
+  note: ''
+  weekday: 0
+  amount:
+  - 185.0
+  - 185.0
+  prob: 1.0
+- g: Family & Personal
+  c: Family support
+  desc: Money sent (app), 3 sends
+  acct: '0101'
+  lab: S
+  note: ''
+  weekday: 3
+  amount:
+  - 154.0
+  - 154.0
+  prob: 1.0
+- g: Food
+  c: Coffee and snacks
+  desc: Work coffee kiosk, 6 buys
+  acct: '0303'
+  lab: V
+  note: Bank rows; one kiosk receipt on file
+  weekday: 2
+  amount:
+  - 21.36
+  - 32.04
+  prob: 1.0
+- g: Food
+  c: Coffee and snacks
+  desc: Coffee shop
+  acct: '0303'
+  lab: V
+  note: 'Receipt: $4.05 + $0.30 tax'
+  weekday: 1
+  amount:
+  - 3.24
+  - 4.86
+  prob: 1.0
+- g: Food
+  c: Restaurants
+  desc: Chicken place, burger place (3 visits)
+  acct: '0303'
+  lab: E
+  note: ''
+  weekday: 1
+  amount:
+  - 32.74
+  - 49.1
+  prob: 0.9
+- g: Transportation
+  c: Fuel
+  desc: Gas station
+  acct: '0303'
+  lab: V
+  note: Receipt; fuel tax built into price
+  weekday: 2
+  amount:
+  - 28.8
+  - 43.2
+  prob: 1.0
+  fuel: true
+- g: Housing
+  c: Household goods
+  desc: Online store
+  acct: '0101'
+  lab: S
+  note: ''
+  weekday: 5
+  amount:
+  - 63.2
+  - 94.8
+  prob: 0.6
+bills:
+- g: LLC paid personally
+  c: AI subscription (LLC half)
+  desc: AI subscription, extra usage
+  acct: '0303'
+  lab: S
+  note: 50/50 split
+  day_of_month: 29
+  amount: 42.5
+- g: Subscriptions & Fun
+  c: Apps and AI
+  desc: AI subscription, extra usage
+  acct: '0303'
+  lab: S
+  note: 50/50 split
+  day_of_month: 29
+  amount: 42.5
+card_payment_day: 25
+weekly_savings: 0
+benefits:
+- type: social_security
+  gross: 3400.0
+  part_b: 0.0
+  rule: second_wednesday
+  acct: '0101'

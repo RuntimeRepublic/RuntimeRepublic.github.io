@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-LEWIS-2026-50
+who: lewis
+week: 2026-50
+title: Mason's doctor visit
+effects:
+- type: one_time
+  g: Health
+  c: Copays
+  desc: Pediatrician copay (Mason)
+  acct: '0303'
+  lab: V
+  day: 2
+  amount: 30.0
+text: 'Mason''s ear infection: ${amount} copay.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

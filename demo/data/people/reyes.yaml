@@ -1,0 +1,78 @@
+# Sample person (fictional). Drafted from week 2026-49 by tools/demo_gen/backfill.py; edit freely.
+key: reyes
+label: 'Reyes family: kids in school, middle school to college'
+title_name: The Reyes family (Sample family)
+pay:
+  schedule: biweekly
+  anchor: '2026-12-04'
+  gross: 4760.0
+  fed_rate: 0.06933
+  ks_rate: 0.04307
+  other_deductions: 700.0
+  deposit_acct: '0101'
+sales_tax:
+  store: Grocery store
+  rate: 0.0197
+fuel_price: 3.21
+habits:
+- g: Food
+  c: Groceries
+  desc: Grocery store
+  acct: '0303'
+  lab: V
+  note: Receipt
+  weekday: 0
+  amount:
+  - 198.88
+  - 298.32
+  prob: 1.0
+- g: Food
+  c: Restaurants
+  desc: Family restaurant
+  acct: '0303'
+  lab: E
+  note: ''
+  weekday: 4
+  amount:
+  - 46.56
+  - 69.84
+  prob: 0.8
+- g: Transportation
+  c: Fuel
+  desc: Gas station (3 drivers)
+  acct: '0303'
+  lab: V
+  note: Receipt; fuel tax built into price
+  weekday: 2
+  amount:
+  - 59.2
+  - 88.8
+  prob: 1.0
+  fuel: true
+bills:
+- g: Family & Personal
+  c: Kids
+  desc: Band instrument rental (Ava)
+  acct: '0303'
+  lab: V
+  note: Receipt
+  day_of_month: 1
+  amount: 32.0
+- g: Transportation
+  c: Car insurance
+  desc: Car insurance (teen driver added)
+  acct: '0101'
+  lab: S
+  note: ''
+  day_of_month: 2
+  amount: 142.0
+- g: Subscriptions & Fun
+  c: Streaming
+  desc: Streaming service
+  acct: '0303'
+  lab: E
+  note: ''
+  day_of_month: 3
+  amount: 22.99
+card_payment_day: 25
+weekly_savings: 0

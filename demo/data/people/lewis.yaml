@@ -1,0 +1,92 @@
+# Sample person (fictional). Drafted from week 2026-49 by tools/demo_gen/backfill.py; edit freely.
+key: lewis
+label: 'Lewis family: young family of 4'
+title_name: The Lewis family (Sample family)
+pay:
+  schedule: biweekly
+  anchor: '2026-12-04'
+  gross: 2800.0
+  fed_rate: 0.03393
+  ks_rate: 0.025
+  other_deductions: 300.0
+  deposit_acct: '0101'
+sales_tax:
+  store: Grocery store
+  rate: 0.029
+fuel_price: 3.211
+habits:
+- g: Food
+  c: Groceries
+  desc: Grocery store
+  acct: '0303'
+  lab: V
+  note: Receipt
+  weekday: 0
+  amount:
+  - 132.32
+  - 198.48
+  prob: 1.0
+- g: Food
+  c: Restaurants
+  desc: Pizza place
+  acct: '0303'
+  lab: E
+  note: ''
+  weekday: 4
+  amount:
+  - 18.0
+  - 27.0
+  prob: 0.8
+- g: Family & Personal
+  c: Kids
+  desc: Day care (Lily)
+  acct: '0101'
+  lab: V
+  note: Weekly invoice
+  weekday: 1
+  amount:
+  - 168.0
+  - 252.0
+  prob: 1.0
+- g: Housing
+  c: Household goods
+  desc: 'Grocery store: diapers, wipes'
+  acct: '0303'
+  lab: V
+  note: Receipt
+  weekday: 0
+  amount:
+  - 33.6
+  - 50.4
+  prob: 1.0
+- g: Transportation
+  c: Fuel
+  desc: Gas station
+  acct: '0303'
+  lab: V
+  note: Receipt; fuel tax built into price
+  weekday: 2
+  amount:
+  - 38.4
+  - 57.6
+  prob: 1.0
+  fuel: true
+bills:
+- g: Utilities
+  c: Phone
+  desc: Phone plan (2 lines)
+  acct: '0101'
+  lab: S
+  note: ''
+  day_of_month: 2
+  amount: 85.0
+- g: Subscriptions & Fun
+  c: Streaming
+  desc: Streaming service
+  acct: '0303'
+  lab: E
+  note: ''
+  day_of_month: 3
+  amount: 12.99
+card_payment_day: 25
+weekly_savings: 150.0

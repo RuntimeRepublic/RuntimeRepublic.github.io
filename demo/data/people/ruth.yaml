@@ -1,0 +1,106 @@
+# Sample person (fictional). Drafted from week 2026-49 by tools/demo_gen/backfill.py; edit freely.
+key: ruth
+label: 'Ruth: retiree'
+title_name: Ruth (Sample person)
+sales_tax:
+  store: Grocery store
+  rate: 0.01
+fuel_price: 3.211
+habits:
+- g: Food
+  c: Groceries
+  desc: Grocery store
+  acct: '0303'
+  lab: V
+  note: Receipt
+  weekday: 1
+  amount:
+  - 77.04
+  - 115.56
+  prob: 1.0
+- g: Food
+  c: Restaurants
+  desc: Family restaurant
+  acct: '0303'
+  lab: E
+  note: ''
+  weekday: 4
+  amount:
+  - 14.72
+  - 22.08
+  prob: 0.8
+- g: Health
+  c: Prescriptions
+  desc: Pharmacy
+  acct: '0303'
+  lab: S
+  note: ''
+  weekday: 2
+  amount:
+  - 12.0
+  - 18.0
+  prob: 0.5
+- g: Transportation
+  c: Fuel
+  desc: Gas station
+  acct: '0303'
+  lab: V
+  note: Receipt; fuel tax built into price
+  weekday: 2
+  amount:
+  - 22.4
+  - 33.6
+  prob: 1.0
+  fuel: true
+- g: Giving
+  c: Church or tithe
+  desc: Church
+  acct: '0101'
+  lab: S
+  note: ''
+  weekday: 0
+  amount:
+  - 40.0
+  - 40.0
+  prob: 1.0
+- g: Family & Personal
+  c: Gifts
+  desc: Grandchildren (cash)
+  acct: '0101'
+  lab: S
+  note: ''
+  weekday: 4
+  amount:
+  - 25.0
+  - 25.0
+  prob: 0.7
+bills:
+- g: Utilities
+  c: Electric
+  desc: Electric company
+  acct: '0101'
+  lab: V
+  note: Bill on file
+  day_of_month: 4
+  amount: 88.0
+- g: Utilities
+  c: Phone
+  desc: Phone plan
+  acct: '0101'
+  lab: S
+  note: ''
+  day_of_month: 2
+  amount: 45.0
+card_payment_day: 25
+weekly_savings: 0
+benefits:
+- type: social_security
+  gross: 2252.9
+  part_b: 202.9
+  rule: second_wednesday
+  acct: '0101'
+- type: pension
+  gross: 915.0
+  fed_withheld: 90.0
+  day_of_month: 1
+  acct: '0101'

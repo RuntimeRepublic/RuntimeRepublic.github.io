@@ -1,0 +1,19 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-JORDAN-2027-02
+who: jordan
+week: 2027-02
+title: Car insurance renews
+effects:
+- type: recurring_add
+  bill:
+    g: Transportation
+    c: Car insurance
+    desc: Car insurance
+    acct: '0101'
+    lab: V
+    note: Monthly draft
+    day_of_month: 12
+    amount: 84.0
+text: Car insurance renewed at $84.00 a month (it was $78.00). Kansas taxes insurance companies on premiums; that
+  tax is built into the price [?].
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

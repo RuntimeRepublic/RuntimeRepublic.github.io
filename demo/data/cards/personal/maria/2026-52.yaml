@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-MARIA-2026-52
+who: maria
+week: 2026-52
+title: Lunch with the crew
+effects:
+- type: one_time
+  g: Food
+  c: Restaurants
+  desc: Holiday lunch with coworkers
+  acct: '0303'
+  lab: E
+  day: 3
+  amount: 32.0
+text: 'Holiday lunch with the warehouse crew: about ${amount}, no receipt kept [E].'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

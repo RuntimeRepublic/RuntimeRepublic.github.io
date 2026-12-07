@@ -1,0 +1,16 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-MARIA-2026-50
+who: maria
+week: 2026-50
+title: Car battery
+effects:
+- type: one_time
+  g: Transportation
+  c: Car repair
+  desc: Car battery
+  acct: '0303'
+  lab: V
+  day: 1
+  amount: 165.0
+text: 'The car battery died on a cold morning: ${amount} for a new one, receipt kept.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

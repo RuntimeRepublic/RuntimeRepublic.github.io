@@ -1,0 +1,11 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-JORDAN-2027-03
+who: jordan
+week: 2027-03
+title: Coffee at home
+effects:
+- type: habit_scale
+  desc: Work coffee kiosk, 6 buys
+  factor: 0.5
+text: Jordan started bringing coffee from home, cutting the work kiosk in half.
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

@@ -1,0 +1,10 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-RUTH-2027-01
+who: ruth
+week: 2027-01
+title: 2027 benefit letter
+effects:
+- type: note
+text: 'SSA''s letter shows the 2027 numbers: the 3.6% raise and the new Part B premium, both starting with the January
+  13 payment.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'

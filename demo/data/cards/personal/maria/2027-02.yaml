@@ -1,0 +1,18 @@
+# Life card (RRW-CWC-034). Sample people, real rules.
+id: LC-MARIA-2027-02
+who: maria
+week: 2027-02
+title: Gym membership
+effects:
+- type: recurring_add
+  bill:
+    g: Subscriptions & Fun
+    c: Gym
+    desc: Gym membership
+    acct: '0303'
+    lab: V
+    note: Monthly draft
+    day_of_month: 15
+    amount: 25.0
+text: 'Maria joined a gym: $25.00 on the 15th each month.'
+lesson: 'Follow the dollar: write down who took a share before you saw it.'
