@@ -1,6 +1,6 @@
 # Work cards
 Register for RuntimeRepublic/RuntimeRepublic.github.io. Every card adds its own line
-here as its first step. Next free number: RRW-CWC-036.
+here as its first step. Next free number: RRW-CWC-037.
 
 | ID | Title | Manager | Agent (named by James) | Status |
 |---|---|---|---|---|
@@ -39,3 +39,4 @@ here as its first step. Next free number: RRW-CWC-036.
 | RRW-CWC-033 | Discord on the landing page; Invite someone page with the standard recruitment message | Claude | none (drafted by Claude directly) | In review |
 | RRW-CWC-034 | Demo weekly generator, life cards that drive data, week picker, Saturday GitHub Action | Claude | Civics Dashboard 01 (built by Claude directly, James on phone) | In review |
 | RRW-CWC-035 | Demo written tabs follow each generated week (Paycheck, Built-in tax, Coffee, Social Security, Ledger, Missed receipts) | Claude | none (built by Claude directly) | In review |
+| RRW-CWC-036 | Demo white paper: section anchors for shareable links | Claude | Civics Dashboard 01 | In review |
