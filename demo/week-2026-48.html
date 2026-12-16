@@ -55,7 +55,7 @@ const C={blue:['--blue','--blueT','--blueD'],orange:['--orange','--orangeT','--o
 const teamTabs=D.teams.map((t,i)=>['team'+i,t.name]).concat([['invite','Invite a member'],['agree','Member agreement']]);
 const SECTIONS=[
  {id:'week',name:'My week',c:'blue',tabs:[['today','Today'],['close','Close list'],['new',"What's new"],['onboard','Onboarding'],['open','Taxes + budget'],['glance','At a glance'],['event','Life event'],['where','Where it went'],['budget','Budget'],['cash','Cash'],['checks','Checks'],['ledger','Bank ledger'],['missed','Missed receipts'],['share',"What you'll share"],['teamrep','Team Report'],['pjson','Packet file (JSON)'],['jsonrep','All JSON report'],['closewk','Close this week']]},
- {id:'tax',name:'Taxes',c:'blue',tabs:[['nowagcl','Now vs AGCL'],['paycheck','Paycheck'],['builtin','Built-in tax'],['coffee','Coffee at home'],['ssprop','Social Security'],['paid','Taxes paid'],['disc','Discovery'],['maps','Maps'],['levels','Levels'],['per100','Per-100'],['spower','Spending power'],['debt','National debt']]},
+ {id:'tax',name:'Taxes',c:'blue',tabs:[['nowagcl','Now vs AGCL'],['paycheck','Paycheck'],['builtin','Built-in tax'],['coffee','Coffee at home'],['ssprop','Social Security'],['paid','Taxes paid'],['disc','Discovery'],['maps','Maps'],['levels','Levels'],['per100','Per-100'],['spower','Spending power'],['psec','Property security'],['debt','National debt']]},
  {id:'ptax',name:'Property tax',c:'blue',tabs:[['pt_paper','White paper'],['pt_bill','The bill + fees'],['pt_ballot','My ballot'],['pt_map','Political map'],['pt_budget','Budgets and people'],['pt_pay','Officeholder pay'],['pt_kpers','KPERS health'],['pt_teach','Teacher pay'],['pt_past','Past years']]},
  {id:'teams',name:'Teams',c:'orange',tabs:teamTabs},
  {id:'community',name:'Community',c:'orange',tabs:[['groups','Groups and Pages'],['joined','New members'],['events','Events'],['shep','Shepherding']]},
@@ -1470,4 +1470,29 @@ if(REAL){el('demoBanner').innerHTML='<div style="margin:8px 0 0;padding:8px 12px
 </script>
 
 
+<script>/* Property security tab (psec) — DRAFT, Claude (Opus 5.5) 2026-12-16. Formula: Government/Property-Security-Index-DRAFT.md */
+(function(){const el=document.getElementById('p-psec');if(!el)return;
+const F=[['V','Home value ($)',250000],['T','Property tax this year ($)',3500],['g','Tax growth per year (%)',4],['i','Inflation per year (%)',3],['N','Years you will own it',30],['K$','Savings ($)',5000],['p','Black swan: yearly chance (%)',5],['L','Black swan: extra cost ($)',7000],['q','Unearned income tax: chance it passes (%)',10],['t','Unearned income tax: rate (%)',22],['R','Taxed "income" per year ($): imputed rent or yearly rise in value',18000],['s','Unearned income tax: starts in year',10]];
+const m=n=>'$'+Math.round(n).toLocaleString('en-US'),f2=n=>(Math.round(n*100)/100).toFixed(2);
+const band=x=>x>=0.75?['Strong','var(--blue)']:x>=0.5?['Partial','var(--blue)']:x>=0?['Weak','var(--orange)']:['Renting from the government','var(--mag)'];
+el.innerHTML=`<h2>Property security: how much of your home you keep</h2>
+<p class="note">S = 1 − (G + B + U) ÷ V. Sample numbers below are made up; type your own. Every result is [C] calculated. DRAFT until James accepts it. For entertainment and educational purposes only; not legal, tax or investment advice. Valid only as of 2026-12-16. Controls: <a href="https://github.com/RuntimeRepublic/AGCL-Control-Documents" target="_blank" rel="noopener">AGCL Control Documents</a> · AGCL <a href="https://github.com/RuntimeRepublic/AGCL-Control-Documents/blob/main/00C_Property_Rights_and_Pooling_Control.txt" target="_blank" rel="noopener">00C</a>, <a href="https://github.com/RuntimeRepublic/AGCL-Control-Documents/blob/main/00F_Uncertainty_and_Black-Swan_Stress_Control.txt" target="_blank" rel="noopener">00F</a></p>
+<div class="cols"><table><tr><th>Input [S]</th><th>Value</th></tr>${F.map(([k,l,d])=>`<tr><td><label for="ps-${k}">${l}</label></td><td><input id="ps-${k}" type="number" step="any" value="${d}" style="width:130px;font:inherit"></td></tr>`).join('')}</table>
+<div><div class="tiles" id="ps-tiles"></div><h3>The parts</h3><table id="ps-parts"></table><p class="note" id="ps-note"></p></div></div>`;
+function calc(){const x={};F.forEach(([k])=>{const v=parseFloat(document.getElementById('ps-'+k).value);x[k]=isFinite(v)?v:0});
+const r=(x.g-x.i)/100,N=Math.max(0,Math.round(x.N)),M=Math.max(0,N-Math.round(x.s)+1),V=x.V>0?x.V:NaN;
+const G=Math.abs(r)<1e-9?x.T*N:x.T*(Math.pow(1+r,N)-1)/r,B=N*(x.p/100)*x.L,U=(x.q/100)*(x.t/100)*x.R*M,Uw=(x.t/100)*x.R*M;
+const Se=1-(G+B+U)/V,Sw=1-(G+(N>0?x.L:0)+Uw)/V,Y=x.T>0?V/x.T:NaN,K=x.T>0?x['K$']/x.T:NaN,ok=x['K$']>=x.L;
+const tile=(k,v,s,c)=>`<div class="tile"${c?` style="border-top:5px solid ${c}"`:''}><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+const be=band(Se),bw=band(Sw);
+document.getElementById('ps-tiles').innerHTML=tile('Expected S',isFinite(Se)?f2(Se):'?',be[0],be[1])+tile('Worst-case S',isFinite(Sw)?f2(Sw):'?',bw[0]+': shock hits once and the tax passes',bw[1])+tile('Buy-back years',isFinite(Y)?Math.round(Y):'?','Years until the tax adds up to the home\'s value')+tile('Keep-it buffer',isFinite(K)?K.toFixed(1)+' yrs':'?',(ok?'PASS':'FAIL')+': savings '+(ok?'cover':'do not cover')+' one shock',ok?'var(--blue)':'var(--mag)');
+document.getElementById('ps-parts').innerHTML=`<tr><th>Part</th><th>How</th><th>Today's dollars</th></tr>
+<tr><td>G: property tax</td><td>T × [(1 + r)^N − 1] ÷ r, r = ${(r*100).toFixed(2)}%</td><td class="n">${m(G)}</td></tr>
+<tr><td>B: black swan</td><td>N × p × L</td><td class="n">${m(B)}</td></tr>
+<tr><td>U: unearned income tax</td><td>q × t × R × M, M = ${M} years</td><td class="n">${m(U)}</td></tr>
+<tr><td><b>Expected total</b></td><td>G + B + U</td><td class="n"><b>${m(G+B+U)}</b></td></tr>
+<tr><td>Worst-case total</td><td>G + L + t × R × M</td><td class="n">${m(G+(N>0?x.L:0)+Uw)}</td></tr>`;
+document.getElementById('ps-note').textContent=r>0?'Your tax grows faster than inflation, so S falls every year even if nothing else changes.':'Your tax grows no faster than inflation; the threats B and U decide most of the risk.'}
+el.addEventListener('input',calc);calc()})();
+</script>
 <script id="demo-weeks">(function(){var W=DEMO_WEEKS,C=DEMO_WEEK;var h=(location.hash||'').replace('#','');var parts=h.split('&'),q={};parts.slice(1).forEach(function(p){var kv=p.split('=');if(kv[0])q[kv[0]]=decodeURIComponent(kv[1]||'')});if(q.week&&q.week!==C&&W.indexOf(q.week)>=0){location.replace((q.week===W[0]?'index.html':'week-'+q.week+'.html')+location.hash);return}window.addEventListener('load',function(){var ref=document.getElementById('demoBanner');if(!ref)return;var d=document.createElement('div');d.style.cssText='margin:6px 0;font-size:14px';d.innerHTML='Week: <select id="weekPick" aria-label="Week" style="font-size:14px;padding:4px">'+W.map(function(w){return '<option'+(w===C?' selected':'')+'>'+w+'</option>'}).join('')+'</select> '+(C===W[0]?'(newest)':'<a href="index.html">newest</a>');var after=ref.nextSibling;ref.parentNode.insertBefore(d,after?after.nextSibling:null);document.getElementById('weekPick').onchange=function(){var w=this.value,ps=(location.hash||'#').replace('#','').split('&').filter(function(p){return p.indexOf('week=')!==0});location.href=(w===W[0]?'index.html':'week-'+w+'.html')+'#'+ps.concat(['week='+w]).filter(Boolean).join('&')}})})();</script></body></html>
